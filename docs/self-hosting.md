@@ -26,6 +26,16 @@ You need a Linux server with [Docker Engine and the Compose plugin](https://docs
    To build the images on the server instead, for example from a fork, run `docker compose up -d --build`.
 4. **Check.** `docker compose ps` shows `app` as healthy, and `docker compose logs app` shows `job done` for `sync-osv` and `sync-kev` within a minute or so. The first runs import the last 7 days of OSV data, 500 records per run.
 
+## Try a branch before merging
+
+Published images come only from `main`. To run any other checkout on a server, build it on your machine and send it over SSH:
+
+```sh
+deploy/ship.sh user@server
+```
+
+The server needs only Docker, and the user must be able to run it. The first run creates `~/watchpost/.env` there for you to fill in; run it again to deploy, and again after each change. Later, `docker compose pull && docker compose up -d` in `~/watchpost` switches to the published images.
+
 ## Settings
 
 | Var | Value |
