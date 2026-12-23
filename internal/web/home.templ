@@ -1,0 +1,140 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/vulns"
+	"strconv"
+)
+
+templ homePage(cfg *config.Config, o *vulns.Overview) {
+	@Layout(Page{Canonical: "/", JSONLD: siteLD(cfg), Config: cfg}) {
+		<div class="mx-auto w-full max-w-5xl px-4">
+			@hero(cfg)
+			@howItWorks()
+			@homeSection("New advisories · last "+strconv.Itoa(o.WindowDays)+" days", "") {
+				@severityCounts(o.Counts)
+			}
+			@homeSection("Critical and high", "/vulns?severity=critical,high&sort=severity") {
+				@vulnList(o.Critical)
+			}
+			@homeSection("Latest advisories", "/vulns") {
+				@vulnList(o.Recent)
+			}
+			<section class="mt-12 flex flex-col items-start gap-3 border-t border-border py-10 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<h2 class="text-xl font-semibold tracking-tight">Open source, MIT licensed.</h2>
+					<p class="mt-1 text-sm text-muted">Read the code, run your own copy, or help build it.</p>
+				</div>
+				<a href={ templ.URL(cfg.SourceURL) } class="label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black">View on GitHub</a>
+			</section>
+		</div>
+	}
+}
+
+templ homeSection(title, viewAll string) {
+	<section class="mt-8">
+		<div class="mb-2 flex items-end justify-between gap-4">
+			<h2 class="text-sm font-semibold">{ title }</h2>
+			if viewAll != "" {
+				<a href={ templ.SafeURL(viewAll) } class="label min-h-11 content-center text-muted hover:text-foreground sm:min-h-0">View all →</a>
+			}
+		</div>
+		{ children... }
+	</section>
+}
+
+const tile = "flex h-full flex-col gap-1 bg-surface px-4 py-3"
+
+templ severityCounts(counts map[string]int64) {
+	<ul class="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4 lg:grid-cols-7">
+		for _, level := range vulns.Severities {
+			<li>
+				<a href={ templ.SafeURL("/vulns?severity=" + level) } class={ tile, "hover:bg-background" }>
+					@severityBadge(level)
+					@tileCount(counts[level])
+				</a>
+			</li>
+		}
+		<li>
+			<div class={ tile }>
+				@severityBadge("unknown")
+				@tileCount(counts["unknown"])
+			</div>
+		</li>
+		<li>
+			<a href="/vulns?type=exploited" class={ tile, "hover:bg-background" }>
+				<span class="label inline-flex items-center gap-1.5">
+					<span aria-hidden="true">▲</span>
+					Exploited
+				</span>
+				@tileCount(counts["exploited"])
+			</a>
+		</li>
+		<li>
+			<a href="/vulns?type=malware" class={ tile, "hover:bg-background" }>
+				<span class="label inline-flex items-center gap-1.5 text-muted">
+					<span class="size-2 border border-foreground" aria-hidden="true"></span>
+					Malicious pkgs
+				</span>
+				@tileCount(counts["malware"])
+			</a>
+		</li>
+	</ul>
+}
+
+templ tileCount(n int64) {
+	<span class="font-mono text-2xl">{ strconv.FormatInt(n, 10) }</span>
+}
+
+templ hero(cfg *config.Config) {
+	<section class="flex flex-col items-start gap-5 border-b border-border py-10 sm:py-12">
+		<h1 class="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+			Know when a CVE
+			<span class="inline-block size-[0.7em] translate-y-[0.05em] rounded-full bg-brand" aria-hidden="true"></span>
+			hits your stack.
+		</h1>
+		<p class="label text-muted">Public vulnerability data. Private checks. Nothing stored. No sign-up.</p>
+		<div class="flex flex-wrap gap-3">
+			<a href="/check" class="label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black">Check your dependencies</a>
+			<a href="/vulns" class="label inline-flex min-h-11 items-center rounded-full bg-muted px-5 text-background">Browse CVEs</a>
+		</div>
+		<div class="w-full max-w-2xl">
+			<h2 class="label mb-2 text-muted">Set up your AI assistant</h2>
+			@promptTabs(agentGuides(cfg), false)
+		</div>
+	</section>
+}
+
+templ howItWorks() {
+	<section aria-labelledby="how-heading" class="mt-8">
+		<div class="mb-2 flex items-end justify-between gap-4">
+			<h2 id="how-heading" class="text-sm font-semibold">How it works</h2>
+			<a href="/docs" class="label min-h-11 content-center text-muted hover:text-foreground sm:min-h-0">Read the docs →</a>
+		</div>
+		<ol class="grid gap-3 md:grid-cols-3">
+			@howStep("Check your stack", "Drop a lockfile here, or let your AI assistant check over MCP. Package names and versions only, and nothing is stored.", "bg-foreground text-background") {
+				<span class="block size-7 rounded-full bg-brand"></span>
+			}
+			@howStep("We watch OSV and CISA", "New advisories for npm, PyPI, Go, crates.io, Maven and more every 15 minutes, plus CISA's list of CVEs attackers are exploiting.", "bg-brand text-black") {
+				<span class="block size-7 bg-black"></span>
+			}
+			@howStep("Run it on a schedule", "A cron job or coding agent on your machine checks every week and reports what affects you, with the versions that fix it.", "bg-muted text-background") {
+				<span class="block size-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-background"></span>
+			}
+		</ol>
+	</section>
+}
+
+templ howStep(title, body, colors string) {
+	<li class={ "flex flex-col gap-4 rounded-bento p-6", colors }>
+		<div class="flex items-start justify-between">
+			<span aria-hidden="true">
+				{ children... }
+			</span>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<h3 class="text-lg font-semibold">{ title }</h3>
+			<p class="text-sm opacity-90">{ body }</p>
+		</div>
+	</li>
+}

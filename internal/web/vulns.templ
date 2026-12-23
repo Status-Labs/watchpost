@@ -1,0 +1,241 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/catalog"
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/vulns"
+	"strconv"
+	"strings"
+)
+
+// listing is one page of the CVE list.
+type listing struct {
+	view    vulns.View
+	rows    []vulns.Summary
+	hasNext bool
+}
+
+func (l listing) page(n int) templ.SafeURL {
+	v := l.view
+	v.Page = n
+	return templ.SafeURL("/vulns" + v.Query(vulns.ListDefaults))
+}
+
+func (l listing) feed() templ.SafeURL {
+	return templ.SafeURL("/rss" + feedView(l.view.Filter).Query(vulns.Defaults{}))
+}
+
+const field = "min-h-11 w-full border border-border-strong bg-surface px-3 text-sm"
+
+var severityOptions = []vulns.Option{
+	{Value: "critical", Label: "Critical"},
+	{Value: "critical,high", Label: "Critical and high"},
+	{Value: "high", Label: "High"},
+	{Value: "medium", Label: "Medium"},
+	{Value: "low", Label: "Low"},
+	{Value: "all", Label: "All severities"},
+}
+
+func languageOptions() []vulns.Option {
+	var out []vulns.Option
+	for _, l := range catalog.Languages {
+		out = append(out, vulns.Option{Value: l.Ecosystem, Label: l.Label})
+	}
+	return out
+}
+
+func categoryOptions() []vulns.Option {
+	var out []vulns.Option
+	for _, c := range catalog.Categories {
+		out = append(out, vulns.Option{Value: c.ID, Label: c.Label})
+	}
+	return out
+}
+
+// withCurrent adds a combined value the select doesn't list. Links from the RSS
+// builder can have one.
+func withCurrent(options []vulns.Option, value, noun string) []vulns.Option {
+	for _, o := range options {
+		if o.Value == value {
+			return options
+		}
+	}
+	label := value
+	if n := strings.Count(value, ",") + 1; n > 1 {
+		label = strconv.Itoa(n) + " " + noun
+	}
+	return append([]vulns.Option{{Value: value, Label: label}}, options...)
+}
+
+func withAny(label string, options []vulns.Option) []vulns.Option {
+	return append([]vulns.Option{{Value: "", Label: label}}, options...)
+}
+
+// live makes a filter control update the results as it changes. The rest of the
+// htmx attributes are inherited from the form.
+func live(path string, typing bool) templ.Attributes {
+	trigger := "change"
+	if typing {
+		trigger = "input changed delay:350ms"
+	}
+	return templ.Attributes{"hx-get": path, "hx-trigger": trigger}
+}
+
+// filterForm is a plain GET form. With JavaScript, only the results are swapped.
+templ filterForm(path, class string) {
+	<form
+		id="filters"
+		method="get"
+		action={ templ.SafeURL(path) }
+		autocomplete="off"
+		hx-get={ path }
+		hx-trigger="submit"
+		hx-include="#filters"
+		hx-target="#results"
+		hx-indicator="#results"
+		hx-sync="#filters:replace"
+		class={ class }
+	>
+		{ children... }
+	</form>
+}
+
+// results is the area that filters replace, dimmed while new ones load. The
+// status and error stay in the page, so screen readers announce their changes.
+templ results(class string) {
+	<div class={ class }>
+		<p id="results-error" role="alert" hidden class="mb-3 border border-severity-critical px-4 py-3 text-sm">
+			Couldn't update the results. Check your connection and try again.
+		</p>
+		<p id="results-status" role="status" class="sr-only"></p>
+		<div id="results" class="transition-opacity [&.htmx-request]:opacity-50 [&.htmx-request]:delay-150">
+			{ children... }
+		</div>
+	</div>
+}
+
+templ resultsStatus(shown int, more bool) {
+	<p id="results-status" hx-swap-oob="innerHTML">
+		if shown == 0 {
+			No vulnerabilities match.
+		} else if more {
+			Showing the first { strconv.Itoa(shown) } results.
+		} else if shown == 1 {
+			Showing 1 result.
+		} else {
+			Showing { strconv.Itoa(shown) } results.
+		}
+	</p>
+}
+
+templ vulnsPage(cfg *config.Config, l listing) {
+	@Layout(Page{
+		Title:       "Vulnerabilities",
+		Description: "The latest CVEs, open source package advisories and known exploited vulnerabilities.",
+		Canonical:   "/vulns",
+		Config:      cfg,
+	}) {
+		<div class="mx-auto w-full max-w-5xl px-4 py-10">
+			<h1 class="text-3xl font-semibold tracking-tight">Vulnerabilities</h1>
+			<p class="mt-2 text-sm text-muted">
+				Open source package advisories from OSV and known exploited vulnerabilities from CISA, updated every 15 minutes.
+				Shows critical by default.
+			</p>
+			@vulnFilters(l.view)
+			@results("mt-6") {
+				@vulnResults(l)
+			}
+		</div>
+	}
+}
+
+templ vulnFilters(v vulns.View) {
+	@filterForm("/vulns", "mt-6 flex flex-col gap-3") {
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+			<label class="flex flex-col gap-1">
+				<span class="label text-muted">Search</span>
+				<input
+					type="search"
+					name="q"
+					value={ v.Filter.Query }
+					placeholder="CVE ID, package or keyword"
+					maxlength={ strconv.Itoa(vulns.MaxQueryLength) }
+					class={ field, "font-mono" }
+					{ live("/vulns", true)... }
+				/>
+			</label>
+			@filterSelect("Show", "type", v.Filter.Kind, vulns.Kinds, false)
+		</div>
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			@filterSelect("Language", "ecosystem", strings.Join(v.Filter.Ecosystems, ","), withCurrent(withAny("All languages", languageOptions()), strings.Join(v.Filter.Ecosystems, ","), "languages"), false)
+			@filterSelect("Category", "category", strings.Join(v.Filter.Categories, ","), withCurrent(withAny("All categories", categoryOptions()), strings.Join(v.Filter.Categories, ","), "categories"), false)
+			@severitySelect(v, false)
+			@filterSelect("Sort", "sort", v.Sort, vulns.Sorts, false)
+		</div>
+		<noscript>
+			<button type="submit" class="label min-h-11 bg-foreground px-5 text-background">Apply</button>
+		</noscript>
+	}
+}
+
+func severityValue(f vulns.Filter) string {
+	if len(f.Severities) == 0 {
+		return "all"
+	}
+	return strings.Join(f.Severities, ",")
+}
+
+templ severitySelect(v vulns.View, oob bool) {
+	@filterSelect("Severity", "severity", severityValue(v.Filter), withCurrent(severityOptions, severityValue(v.Filter), "severities"), oob)
+}
+
+templ filterSelect(label, name, value string, options []vulns.Option, oob bool) {
+	<label
+		id={ "filter-" + name }
+		class="flex min-w-0 flex-col gap-1"
+		if oob {
+			hx-swap-oob="true"
+		}
+	>
+		<span class="label text-muted">{ label }</span>
+		<select name={ name } class={ field } { live("/vulns", false)... }>
+			for _, o := range options {
+				<option value={ o.Value } selected?={ o.Value == value }>{ o.Label }</option>
+			}
+		</select>
+	</label>
+}
+
+const pageLink = "label min-h-11 content-center border border-foreground px-4"
+
+templ vulnResults(l listing) {
+	@vulnList(l.rows)
+	if len(l.rows) == 0 && l.view.Filter.Kind == "exploited" && len(l.view.Filter.Severities) > 0 {
+		<p class="mt-3 text-sm text-muted">
+			CISA doesn't publish severity scores. Choose "All severities" to see every exploited CVE.
+		</p>
+	}
+	<nav class="mt-6 flex items-center justify-between gap-3" aria-label="Pagination">
+		if l.view.Page > 1 {
+			<a href={ l.page(l.view.Page - 1) } class={ pageLink }>← Newer</a>
+		} else {
+			<span></span>
+		}
+		<a href={ l.feed() } class="label min-h-11 content-center text-muted hover:text-foreground">RSS for this view</a>
+		if l.hasNext {
+			<a href={ l.page(l.view.Page + 1) } class={ pageLink }>Older →</a>
+		} else {
+			<span></span>
+		}
+	</nav>
+}
+
+// vulnsFragment answers a filter change. The severity select is included when the
+// change of type reset it.
+templ vulnsFragment(l listing, severityReset bool) {
+	@vulnResults(l)
+	@resultsStatus(len(l.rows), l.hasNext)
+	if severityReset {
+		@severitySelect(l.view, true)
+	}
+}

@@ -47,9 +47,10 @@ func Handler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		// JS modules import each other without a version, so only versioned URLs are immutable.
+		// JS modules import each other without a version, so only versioned URLs are
+		// immutable. Fonts have their version in the file name.
 		cache := "public, max-age=300"
-		if r.URL.Query().Get("v") == version {
+		if r.URL.Query().Get("v") == version || strings.HasSuffix(name, ".woff2") {
 			cache = "public, max-age=31536000, immutable"
 		}
 		w.Header().Set("Cache-Control", cache)
