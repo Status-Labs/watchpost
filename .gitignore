@@ -20,7 +20,6 @@
 # production
 /build
 /bin/
-/internal/assets/static/app.css
 
 # misc
 .DS_Store

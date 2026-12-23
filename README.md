@@ -19,29 +19,28 @@ Hosted at [watchpost.now](https://watchpost.now). No sign-up, and no personal in
 
 ## Run it locally
 
-You need Docker and [mise](https://mise.jdx.dev) (or Node 24, pnpm and just).
+You need Docker and [mise](https://mise.jdx.dev), which installs the pinned Go, sqlc, templ, Tailwind and just.
 
 ```sh
 mise install
-pnpm install
 cp .env.example .env
-just dev        # starts Postgres, runs migrations, starts Next.js
-just sync       # in another terminal: pull the last 7 days of OSV data
+just dev               # starts Postgres, runs migrations, starts the app
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The app pulls the last 7 days of OSV data on its own, 500 records per run; `just job sync-osv` runs it again right away.
+
+If port 5433 is taken, set `POSTGRES_PORT` in `.env` and use the same port in `DATABASE_URL`.
 
 ## Tests
 
 ```sh
 just test       # unit tests
-just test-int   # integration tests (needs Docker)
 just check      # everything CI runs
 ```
 
 ## Self-hosting
 
-See [`docs/self-hosting.md`](docs/self-hosting.md). Everything specific to a deployment (domain, site name, secrets) is an env var.
+A Docker Compose stack for any Linux server: see [`docs/self-hosting.md`](docs/self-hosting.md). Everything specific to a deployment (domain, site name, secrets) is an env var.
 
 ## Contributing and security
 

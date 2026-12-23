@@ -1,0 +1,90 @@
+{
+	admin off
+	# There are no access logs. Error logs drop anything that identifies a
+	# visitor or what they looked up: the project promises not to store IPs.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request delete
+				remote_ip delete
+				remote delete
+				key delete
+			}
+		}
+	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# Some endpoints are open to anyone and write to the database, so they get
+	# tight limits. Counters live in memory only.
+	rate_limit {
+		zone register {
+			match {
+				method POST
+				path /oauth/register
+			}
+			key {client_ip}
+			events 10
+			window 1h
+		}
+		zone approve {
+			match {
+				method POST
+				path /connect/approve
+			}
+			key {client_ip}
+			events 10
+			window 1h
+		}
+		zone key {
+			match {
+				method POST
+				path /key
+			}
+			key {client_ip}
+			events 5
+			window 1h
+		}
+		zone token {
+			match {
+				method POST
+				path /oauth/token /oauth/revoke
+			}
+			key {client_ip}
+			events 60
+			window 1h
+		}
+		zone tools {
+			match {
+				method POST
+				path /api/mcp /api/mcp/* /api/check
+			}
+			key {client_ip}
+			events 300
+			window 1h
+		}
+		# Live filters send a request per pause in typing, so this one is per minute.
+		zone pages {
+			match {
+				method GET HEAD
+				not path /static/* /healthz
+			}
+			key {client_ip}
+			events 240
+			window 1m
+		}
+	}
+
+	# For the container's own checks, not the public.
+	@internal path /healthz
+	respond @internal 404
+
+	reverse_proxy app:3000 {
+		# Hold requests briefly while a new version of the app starts.
+		lb_try_duration 20s
+		lb_try_interval 250ms
+	}
+}
