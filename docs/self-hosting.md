@@ -13,7 +13,11 @@ Watchpost is one small container plus a Postgres database. This guide sets it up
 
 You need a Linux server with [Docker Engine and the Compose plugin](https://docs.docker.com/engine/install/), ports 80 and 443 open, and a domain whose DNS points at it. Put the server in the same region as the database.
 
-1. **Database.** Create a PlanetScale **Postgres** database (not MySQL) and a role for the app. You need two connection strings: the pooler (port 6432) for the app, and the direct one (port 5432) for migrations.
+1. **Database.** Create a PlanetScale **Postgres** database (not MySQL), then two sets of credentials:
+   - The default `postgres` role, for migrations, with port 5432: `DATABASE_URL_UNPOOLED`.
+   - A new role with only `pg_read_all_data` and `pg_write_all_data`, for the app, with port 6432: `DATABASE_URL`. If the server is ever broken into, this role can't change the schema.
+
+   Usernames look like `name.abc123`. Percent-encode any special characters in the username or password, such as `|` as `%7C`.
 2. **Files.** Clone the repo on the server, then:
    ```sh
    cd watchpost/deploy
@@ -47,8 +51,6 @@ The server needs only Docker, and the user must be able to run it. The first run
 | `SITE_NAME`, `SOURCE_URL` | Optional: your name for the site, and your fork |
 | `SCHEDULER` | `off` stops the app running its own jobs |
 | `CRON_SECRET` | Turns on `/api/cron/*` for an outside scheduler. At least 32 characters |
-
-Use a separate database role for migrations if you can: the app itself never changes the schema.
 
 ## Upgrade
 
