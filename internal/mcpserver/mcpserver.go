@@ -30,12 +30,20 @@ func Register(mux *http.ServeMux, cfg *config.Config, pool *pgxpool.Pool, v *vul
 
 	lookup := newServer(strings.ToLower(cfg.SiteName), lookupInstructions(cfg))
 	t.addLookup(lookup)
-	mux.Handle("/api/mcp", endpoint(cfg, streamable(lookup)))
+	handle(mux, "/api/mcp", endpoint(cfg, streamable(lookup)))
 
 	signedIn := newServer(strings.ToLower(cfg.SiteName)+"-workspace", workspaceInstructions(cfg))
 	t.addLookup(signedIn)
 	t.addWorkspace(signedIn)
-	mux.Handle(auth.ResourcePath, endpoint(cfg, requireBearer(a, streamable(signedIn))))
+	handle(mux, auth.ResourcePath, endpoint(cfg, requireBearer(a, streamable(signedIn))))
+}
+
+// handle names each method, because a pattern without one conflicts with the
+// site's "GET /" catch-all. The SDK answers the ones it doesn't support.
+func handle(mux *http.ServeMux, path string, h http.Handler) {
+	for _, method := range []string{"GET", "POST", "DELETE"} {
+		mux.Handle(method+" "+path, h)
+	}
 }
 
 func newServer(name, instructions string) *mcp.Server {
