@@ -1,0 +1,195 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/vulns"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// feedBuilder is the filter behind a feed URL, and a preview of the feed.
+type feedBuilder struct {
+	filter  vulns.Filter
+	feedURL string
+	rows    []vulns.Summary
+}
+
+func (b feedBuilder) list() templ.SafeURL {
+	return templ.SafeURL("/vulns" + feedView(b.filter).Query(vulns.ListDefaults))
+}
+
+func (b feedBuilder) title() string {
+	if s := b.filter.Describe(); s != "" {
+		return s
+	}
+	return "All new CVEs and advisories"
+}
+
+func severityChoices() []vulns.Option {
+	var out []vulns.Option
+	for _, s := range vulns.Severities {
+		out = append(out, vulns.Option{Value: s, Label: strings.ToUpper(s[:1]) + s[1:]})
+	}
+	return out
+}
+
+templ rssPage(cfg *config.Config, b feedBuilder) {
+	@Layout(Page{
+		Title:       "RSS feeds",
+		Description: "Build an RSS feed of new CVEs for the languages, categories and packages you use.",
+		Canonical:   "/rss",
+		Config:      cfg,
+	}) {
+		<div class="mx-auto w-full max-w-5xl px-4 py-10">
+			<h1 class="text-3xl font-semibold tracking-tight">RSS feeds</h1>
+			<p class="mt-2 max-w-2xl text-sm text-muted">
+				Pick what you want to follow and copy the feed URL into your reader, Slack or Discord. Feeds are public and need
+				no sign-up: we never learn who subscribes.
+			</p>
+			<div class="mt-6 flex flex-col gap-8">
+				<section aria-labelledby="feed-url-heading" class="flex flex-col gap-3 border border-border bg-surface p-4">
+					<h2 id="feed-url-heading" class="label text-muted">Your feed URL</h2>
+					<div class="flex items-start gap-3">
+						@feedURLInput(b, false)
+						@copyButton("feed-url", "Copy URL")
+					</div>
+					<ul class="flex flex-col gap-1 text-xs text-muted">
+						<li>Feed readers: paste the URL into Feedly, NetNewsWire, Inoreader or any RSS reader.</li>
+						<li>
+							Slack:{ " " }
+							@slackCommand(b, false)
+						</li>
+						<li>Discord: add it with an RSS bot such as MonitoRSS.</li>
+					</ul>
+					<p class="text-xs text-muted">
+						Anyone who sees this URL can see the filters in it. Stick to languages and categories, or public packages you
+						don't mind sharing.
+					</p>
+				</section>
+				<div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+					@feedForm(b.filter)
+					<section aria-labelledby="preview-heading" class="flex min-w-0 flex-col gap-2">
+						<div class="flex items-end justify-between gap-4">
+							<h2 id="preview-heading" class="text-sm font-semibold">Latest in this feed</h2>
+							@listLink(b, false)
+						</div>
+						@results("") {
+							@feedPreview(b)
+						}
+					</section>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+func oobSwap(oob bool) templ.Attributes {
+	if oob {
+		return templ.Attributes{"hx-swap-oob": "true"}
+	}
+	return nil
+}
+
+templ feedURLInput(b feedBuilder, oob bool) {
+	<input
+		id="feed-url"
+		readonly
+		value={ b.feedURL }
+		aria-labelledby="feed-url-heading"
+		data-select-on-focus
+		class="min-h-11 min-w-0 flex-1 border border-border-strong bg-background px-3 font-mono text-xs"
+		{ oobSwap(oob)... }
+	/>
+}
+
+templ slackCommand(b feedBuilder, oob bool) {
+	<code id="slack-command" class="break-all font-mono" { oobSwap(oob)... }>/feed subscribe { b.feedURL }</code>
+}
+
+templ listLink(b feedBuilder, oob bool) {
+	<a id="list-link" href={ b.list() } class="label min-h-11 content-center text-muted hover:text-foreground sm:min-h-0" { oobSwap(oob)... }>View as list →</a>
+}
+
+templ feedPreview(b feedBuilder) {
+	<p class="mb-2 break-words text-xs text-muted">{ b.title() }</p>
+	@vulnList(b.rows)
+}
+
+templ feedFragment(b feedBuilder) {
+	@feedPreview(b)
+	@resultsStatus(len(b.rows), len(b.rows) == previewSize)
+	@feedURLInput(b, true)
+	@slackCommand(b, true)
+	@listLink(b, true)
+}
+
+templ feedForm(f vulns.Filter) {
+	@filterForm("/rss", "flex flex-col gap-6") {
+		@group("Include", "", false) {
+			for _, o := range vulns.Kinds {
+				@choice("radio", "type", o, o.Value == f.Kind)
+			}
+		}
+		@group("Severity", "None selected means every severity. CISA's exploited entries have no score.", false) {
+			for _, o := range severityChoices() {
+				@choice("checkbox", "severity", o, slices.Contains(f.Severities, o.Value))
+			}
+		}
+		@group("Languages", "None selected means every language.", true) {
+			for _, o := range languageOptions() {
+				@choice("checkbox", "ecosystem", o, slices.Contains(f.Ecosystems, o.Value))
+			}
+		}
+		@group("Categories", "Matched by package and product names, so a best guess.", true) {
+			for _, o := range categoryOptions() {
+				@choice("checkbox", "category", o, slices.Contains(f.Categories, o.Value))
+			}
+		}
+		<label class="flex flex-col gap-1">
+			<span class="label text-muted">Packages</span>
+			<input
+				name="package"
+				value={ strings.Join(f.Packages, ", ") }
+				placeholder="Exact names, like lodash, django"
+				class="min-h-11 border border-border-strong bg-surface px-3 font-mono text-sm"
+				{ live("/rss", true)... }
+			/>
+			<span class="text-xs text-muted">Up to { strconv.Itoa(vulns.MaxPackages) }, separated by commas.</span>
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="label text-muted">Keyword</span>
+			<input
+				type="search"
+				name="q"
+				value={ f.Query }
+				placeholder="Like log4j or wordpress"
+				maxlength={ strconv.Itoa(vulns.MaxQueryLength) }
+				class="min-h-11 border border-border-strong bg-surface px-3 font-mono text-sm"
+				{ live("/rss", true)... }
+			/>
+		</label>
+		<noscript>
+			<button type="submit" class="label min-h-11 bg-foreground px-5 text-background">Update</button>
+		</noscript>
+	}
+}
+
+templ group(legend, hint string, columns bool) {
+	<fieldset class="flex flex-col gap-1">
+		<legend class="label mb-1 text-muted">{ legend }</legend>
+		<div class={ templ.KV("grid grid-cols-1 sm:grid-cols-2", columns), templ.KV("flex flex-col", !columns) }>
+			{ children... }
+		</div>
+		if hint != "" {
+			<p class="text-xs text-muted">{ hint }</p>
+		}
+	</fieldset>
+}
+
+templ choice(kind, name string, o vulns.Option, checked bool) {
+	<label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:min-h-9">
+		<input type={ kind } name={ name } value={ o.Value } checked?={ checked } class="size-4 accent-[var(--brand)]" { live("/rss", false)... }/>
+		{ o.Label }
+	</label>
+}

@@ -1,0 +1,228 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/db"
+	"github.com/Status-Labs/watchpost/internal/vulns"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func anyRansomware(entries []db.Kev) bool {
+	return slices.ContainsFunc(entries, func(e db.Kev) bool { return e.Ransomware })
+}
+
+func rangeText(a vulns.Affected) string {
+	if len(a.Ranges) == 0 {
+		return strconv.Itoa(a.VersionCount) + " listed versions"
+	}
+	return strings.Join(a.Ranges, "; ")
+}
+
+func osvURL(id string) string { return "https://osv.dev/vulnerability/" + url.PathEscape(id) }
+
+templ backLink() {
+	<a href="/vulns" class="label min-h-11 content-center text-muted hover:text-foreground">← All vulnerabilities</a>
+}
+
+const (
+	outlineLink = "label min-h-11 content-center border border-foreground px-4"
+	quietLink   = "label min-h-11 content-center text-muted hover:text-foreground"
+	textBlock   = "whitespace-pre-wrap break-words border border-border bg-surface p-4 text-sm leading-relaxed"
+)
+
+// Upstream text is untrusted: rendered as plain text, never as HTML.
+templ vulnPage(cfg *config.Config, v *vulns.Detail) {
+	@Layout(Page{
+		Title:       vulnTitle(v),
+		Description: orElse(v.Summary, "Details for "+v.ID+"."),
+		Canonical:   config.VulnPath(v.ID),
+		Markdown:    true,
+		JSONLD:      vulnLD(cfg, v),
+		Config:      cfg,
+	}) {
+		<div class="mx-auto w-full max-w-5xl px-4 py-10">
+			@backLink()
+			<article class="mt-4 flex flex-col gap-8">
+				<header class="flex flex-col gap-3">
+					<div class="flex flex-wrap items-center gap-3">
+						@severityBadge(severityLevel(v.Severity))
+						if v.CvssScore != nil {
+							<span class="label text-muted">CVSS { score(*v.CvssScore) }</span>
+						}
+						if len(v.Exploits) > 0 {
+							@exploitedBadge()
+						}
+						if anyRansomware(v.Exploits) {
+							@ransomwareBadge()
+						}
+						if v.Withdrawn != nil {
+							<span class="label border border-foreground px-2">Withdrawn</span>
+						}
+					</div>
+					<h1 class="break-words font-mono text-2xl font-semibold sm:text-3xl">{ v.ID }</h1>
+					if s := orElse(v.Summary, ""); s != "" {
+						<p class="break-words text-lg">{ s }</p>
+					}
+				</header>
+				<dl class="grid grid-cols-1 gap-px border border-border bg-border text-sm sm:grid-cols-3">
+					if v.Published != nil {
+						@fact("Published", day(*v.Published))
+					} else {
+						@fact("Published", "Unknown")
+					}
+					@fact("Modified", day(v.Modified))
+					if len(v.Aliases) > 0 {
+						@fact("Aliases", strings.Join(v.Aliases, ", "))
+					} else {
+						@fact("Aliases", "None")
+					}
+				</dl>
+				for _, e := range v.Exploits {
+					@exploitNotice(e)
+				}
+				if affected := vulns.AffectedPackages(v.Record); len(affected) > 0 {
+					<section aria-labelledby="affected-heading">
+						<h2 id="affected-heading" class="mb-2 text-sm font-semibold">Affected packages</h2>
+						<ul class="divide-y divide-border border border-border bg-surface">
+							for _, a := range affected {
+								<li class="flex flex-col gap-1 px-4 py-3">
+									<span class="break-all font-mono text-sm">{ a.Ecosystem }/{ a.Name }</span>
+									<span class="break-words font-mono text-xs text-muted">{ rangeText(a) }</span>
+								</li>
+							}
+						</ul>
+					</section>
+				}
+				if details := orElse(v.Details, ""); details != "" {
+					<section aria-labelledby="details-heading">
+						<h2 id="details-heading" class="mb-2 text-sm font-semibold">Details</h2>
+						<div class={ "overflow-x-auto", textBlock }>{ details }</div>
+					</section>
+				}
+				<footer class="flex flex-wrap gap-4">
+					<a href={ templ.URL(osvURL(v.ID)) } class={ outlineLink }>View on OSV.dev</a>
+					@formatLinks(v.ID)
+				</footer>
+			</article>
+		</div>
+	}
+}
+
+templ formatLinks(id string) {
+	<a href={ templ.SafeURL(config.VulnPath(id) + ".md") } class={ quietLink }>Markdown</a>
+	<a href={ templ.SafeURL("/api" + config.VulnPath(id)) } class={ quietLink }>JSON</a>
+}
+
+templ fact(label, value string) {
+	<div class="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3">
+		<dt class="label text-muted">{ label }</dt>
+		<dd class="break-words font-mono">{ value }</dd>
+	</div>
+}
+
+templ aliasPage(cfg *config.Config, alias string, ids []string) {
+	@Layout(Page{Title: alias, Config: cfg}) {
+		<div class="mx-auto w-full max-w-5xl px-4 py-10">
+			@backLink()
+			<section class="mt-4 flex flex-col gap-4">
+				<h1 class="break-words font-mono text-2xl font-semibold">{ alias }</h1>
+				<p class="text-sm text-muted">This ID appears in several advisories:</p>
+				<ul class="divide-y divide-border border border-border bg-surface">
+					for _, id := range ids {
+						<li>
+							<a href={ templ.SafeURL(config.VulnPath(id)) } class="block break-all px-4 py-3 font-mono text-sm hover:bg-background">{ id }</a>
+						</li>
+					}
+				</ul>
+			</section>
+		</div>
+	}
+}
+
+func ransomwareNote(e db.Kev) string {
+	if e.Ransomware {
+		return ", used in ransomware campaigns"
+	}
+	return ""
+}
+
+// exploitNotice is CISA's entry for an advisory's CVE: attackers are using it, so
+// it comes first.
+templ exploitNotice(e db.Kev) {
+	<section aria-label="Known exploited" class="flex flex-col gap-2 border-2 border-foreground bg-surface p-4">
+		<p class="text-sm font-semibold">
+			CISA lists { e.CveID } as exploited in the wild (added { day(e.DateAdded) }{ ransomwareNote(e) }).
+		</p>
+		<p class="text-sm text-muted">{ e.RequiredAction }</p>
+	</section>
+}
+
+// kevPage is a CVE that CISA lists as exploited, with no package advisory: usually
+// an operating system, device or commercial product.
+templ kevPage(cfg *config.Config, e *db.Kev) {
+	@Layout(Page{
+		Title:       e.CveID + ": " + e.Name,
+		Description: e.Vendor + " " + e.Product + ": listed in CISA's Known Exploited Vulnerabilities catalog.",
+		Canonical:   config.VulnPath(e.CveID),
+		Markdown:    true,
+		JSONLD:      kevLD(cfg, e),
+		Config:      cfg,
+	}) {
+		<div class="mx-auto w-full max-w-5xl px-4 py-10">
+			@backLink()
+			<article class="mt-4 flex flex-col gap-8">
+				<header class="flex flex-col gap-3">
+					<div class="flex flex-wrap items-center gap-3">
+						@exploitedBadge()
+						if e.Ransomware {
+							@ransomwareBadge()
+						}
+					</div>
+					<h1 class="break-words font-mono text-2xl font-semibold sm:text-3xl">{ e.CveID }</h1>
+					<p class="break-words text-lg">{ e.Name }</p>
+				</header>
+				<dl class="grid grid-cols-1 gap-px border border-border bg-border text-sm sm:grid-cols-3">
+					@fact("Product", e.Vendor+" "+e.Product)
+					@fact("Added to KEV", day(e.DateAdded))
+					if e.DueDate != nil {
+						@fact("Federal due date", day(*e.DueDate))
+					} else {
+						@fact("Federal due date", "None")
+					}
+				</dl>
+				<section aria-labelledby="description-heading">
+					<h2 id="description-heading" class="mb-2 text-sm font-semibold">Description</h2>
+					<p class={ textBlock }>{ e.Description }</p>
+				</section>
+				<section aria-labelledby="action-heading">
+					<h2 id="action-heading" class="mb-2 text-sm font-semibold">Required action</h2>
+					<p class={ textBlock }>{ e.RequiredAction }</p>
+				</section>
+				<footer class="flex flex-wrap gap-4">
+					<a href={ templ.SafeURL(config.KEVCatalogURL) } class={ outlineLink }>CISA KEV catalog</a>
+					<a href={ templ.URL("https://nvd.nist.gov/vuln/detail/" + url.PathEscape(e.CveID)) } class={ quietLink }>NVD</a>
+					@formatLinks(e.CveID)
+				</footer>
+			</article>
+		</div>
+	}
+}
+
+// notFoundPage never echoes the URL: that would let anyone make a convincing page
+// on our domain ("Security notice: your account...").
+templ notFoundPage(cfg *config.Config) {
+	@Layout(Page{Title: "Not found", NoIndex: true, Config: cfg}) {
+		<div class="mx-auto flex w-full max-w-5xl flex-col items-start gap-4 px-4 py-16">
+			<p class="label text-muted">404</p>
+			<h1 class="text-3xl font-semibold tracking-tight">Page not found</h1>
+			<p class="text-sm text-muted">There's no page or advisory at this address. New advisories can take 15 minutes to show up here.</p>
+			<div class="flex flex-wrap gap-4">
+				<a href="/vulns" class={ outlineLink }>Browse CVEs</a>
+				<a href="/" class={ quietLink }>Home</a>
+			</div>
+		</div>
+	}
+}
