@@ -223,7 +223,7 @@ Attackers can read the code too, so the security plan above matters even more.
 
 It's free and anonymous, so it has to stay cheap even if it gets popular, and degrade instead of running up a bill.
 
-**Rough monthly cost** (estimates, Oct 2026 pricing; check vercel.com/pricing and neon.com/pricing):
+**Rough monthly cost:**
 - Launch: one small VPS plus the PlanetScale Postgres plan. Check current prices for both.
 - Popular (~1M page views plus crawlers): a bigger VPS, or a CDN in front.
 - OSV and GitHub (public repo) are free.
