@@ -3,8 +3,10 @@
 package mcpserver
 
 import (
+	"bufio"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 
@@ -70,8 +72,35 @@ func endpoint(cfg *config.Config, next http.Handler) http.Handler {
 			httpx.JSON(w, http.StatusForbidden, map[string]string{"error": "forbidden_origin"})
 			return
 		}
+		// Old spec versions allow several calls in one request, which would get
+		// around the per-request rate limits.
+		body := bufio.NewReader(r.Body)
+		if isBatch(body) {
+			httpx.JSON(w, http.StatusBadRequest, map[string]string{"error": "batches_not_supported"})
+			return
+		}
+		r.Body = struct {
+			io.Reader
+			io.Closer
+		}{body, r.Body}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isBatch reports whether a JSON body is an array, without consuming it.
+func isBatch(body *bufio.Reader) bool {
+	for n := 1; ; n++ {
+		b, _ := body.Peek(n)
+		if len(b) < n {
+			// The body ended, or it's all whitespace as far as the buffer goes.
+			return n > body.Size()
+		}
+		switch b[n-1] {
+		case ' ', '\t', '\r', '\n':
+		default:
+			return b[n-1] == '['
+		}
+	}
 }
 
 // privateWriter sets the private headers last, over the SDK's own Cache-Control.
