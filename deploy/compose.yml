@@ -22,6 +22,8 @@ services:
 
   app:
     <<: *app
+    # Only migrate gets the admin login.
+    environment: { DATABASE_URL_UNPOOLED: "" }
     restart: unless-stopped
     stop_grace_period: 30s
     depends_on:

@@ -15,7 +15,7 @@ You need a Linux server with [Docker Engine and the Compose plugin](https://docs
 
 1. **Database.** Create a PlanetScale **Postgres** database (not MySQL), then two sets of credentials:
    - The default `postgres` role, for migrations, with port 5432: `DATABASE_URL_UNPOOLED`.
-   - A new role with only `pg_read_all_data` and `pg_write_all_data`, for the app, with port 6432: `DATABASE_URL`. If the server is ever broken into, this role can't change the schema.
+   - A new role with only `pg_read_all_data` and `pg_write_all_data`, for the app, with port 6432: `DATABASE_URL`. The app container never sees the admin login, so a break-in there can't change the schema.
 
    Usernames look like `name.abc123`. Percent-encode any special characters in the username or password, such as `|` as `%7C`.
 2. **Files.** Clone the repo on the server, then:
