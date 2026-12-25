@@ -6,7 +6,7 @@ Watchpost is one small container plus a Postgres database. This guide sets it up
 
 - **app**: the web app, MCP server and scheduled jobs, in one Go binary.
 - **migrate**: applies database migrations before each new version starts, then exits.
-- **caddy**: HTTPS certificates, compression and per-IP rate limits. It keeps no access logs.
+- **caddy**: HTTPS certificates, compression and per-IP rate limits.
 - **Postgres**: hosted separately. We use PlanetScale Postgres; any Postgres 15 or later works.
 
 ## Set up a server
