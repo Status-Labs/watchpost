@@ -146,7 +146,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " collects public vulnerability data (CVEs and security advisories) and tells you when one affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no personal information.</p><p class=\"text-sm leading-relaxed\">Ways to use it:</p><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " collects public vulnerability data (CVEs and security advisories) and tells you when one affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no names.</p><p class=\"text-sm leading-relaxed\">Ways to use it:</p><ul class=\"flex flex-col gap-2 text-sm\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1646,7 +1646,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<ul class=\"flex list-disc flex-col gap-1 pl-5 text-sm text-muted\"><li>No accounts, emails or names. We don't store IP addresses. Our host's request logs see them briefly, like any website's.</li><li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing and log nothing.</li><li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li><li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li><li>Found a security issue? Please <a href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<ul class=\"flex list-disc flex-col gap-1 pl-5 text-sm text-muted\"><li>No accounts, emails or names. Our server logs keep IP addresses for up to 7 days, to deal with abuse. We never link them to a workspace.</li><li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing, and we never log which packages you checked.</li><li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li><li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li><li>Found a security issue? Please <a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

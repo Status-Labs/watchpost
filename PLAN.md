@@ -172,7 +172,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Data minimization**
 - Store only ecosystem, name, and version. No personal info at all: no emails, names, or accounts.
-- We don't store IP addresses. Caddy keeps no access logs, its error logs drop request details, and rate-limit counters live in memory only.
+- We don't store IP addresses in the database or link them to a workspace. Access logs on `watchpost.now` keep them for up to 7 days to deal with abuse, without query strings or referrers. The Caddy setup in `deploy/` keeps no access logs. Rate-limit counters live in memory only.
 - Feed items include CVE IDs and package names, not the full stack.
 
 **Caching**

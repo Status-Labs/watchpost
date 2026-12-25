@@ -45,7 +45,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 ## Rules that matter for every PR
 
 **Privacy.** We store which software people run, so a leak would be a list of targets.
-- Never collect personal info: no emails, names, accounts or stored IP addresses.
+- Never collect personal info: no emails, names or accounts, and no IP addresses in the database. Server logs may keep IP addresses for up to 7 days, without query strings or referrers.
 - Store only ecosystem, package name and version for stack items.
 - Store only hashes of tokens and keys.
 

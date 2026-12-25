@@ -2,7 +2,7 @@
 
 CVE alerts for your tech stack. Watchpost collects public vulnerability data from [OSV.dev](https://osv.dev) every 15 minutes and CISA's [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) hourly, and publishes it as web pages, RSS feeds, markdown and JSON.
 
-Hosted at [watchpost.now](https://watchpost.now). No sign-up, and no personal information collected.
+Hosted at [watchpost.now](https://watchpost.now). No sign-up, and no emails or names collected.
 
 **Status:** early. Check your dependencies on the site, from a script or through your AI assistant over MCP, with no sign-up and nothing stored. Public CVE pages and feeds work too. See [`PLAN.md`](PLAN.md).
 
