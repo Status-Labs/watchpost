@@ -1,15 +1,11 @@
 {
 	admin off
-	# There are no access logs. Error logs drop anything that identifies a
-	# visitor or what they looked up: the project promises not to store IPs.
+	# Error logs leave out request details.
 	log default {
 		format filter {
 			wrap json
 			fields {
 				request delete
-				remote_ip delete
-				remote delete
-				key delete
 			}
 		}
 	}

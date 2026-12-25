@@ -163,7 +163,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **What we accept from assistants (`report_stack`)**
 - A strict schema, not trust in the assistant: ecosystem from a fixed list, package names and versions matching each ecosystem's format, length caps, at most 5,000 items per stack, labels limited to short slugs (`^[a-z0-9-]{1,32}$`).
-- Reject anything that looks like a path, hostname, IP, email, URL, or secret (known key prefixes or high-entropy strings). Rejected items are dropped and listed back to the assistant, never stored or logged.
+- Reject anything that looks like a path, hostname, email, URL, or secret (known key prefixes or high-entropy strings). Rejected items are dropped and listed back to the assistant, never stored or logged.
 - Nothing from the request body is logged, and the `Authorization` header is never logged.
 
 **What we send to assistants**
@@ -172,7 +172,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Data minimization**
 - Store only ecosystem, name, and version. No personal info at all: no emails, names, or accounts.
-- We don't store IP addresses in the database or link them to a workspace. Access logs on `watchpost.now` keep them for up to 7 days to deal with abuse, without query strings or referrers. The Caddy setup in `deploy/` keeps no access logs. Rate-limit counters live in memory only.
+- Rate-limit counters live in memory only.
 - Feed items include CVE IDs and package names, not the full stack.
 
 **Caching**
@@ -185,7 +185,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Abuse**
 - No webhooks: the server never sends requests to user-supplied URLs, which rules out SSRF.
-- Per-IP rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
+- Rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
 - Alert if `sync_state.last_success_at` is more than 30 minutes old.
 
 **Platform**

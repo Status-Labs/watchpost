@@ -6,7 +6,7 @@ Watchpost is one small container plus a Postgres database. This guide sets it up
 
 - **app**: the web app, MCP server and scheduled jobs, in one Go binary.
 - **migrate**: applies database migrations before each new version starts, then exits.
-- **caddy**: HTTPS certificates, compression and per-IP rate limits. It keeps no access logs.
+- **caddy**: HTTPS certificates, compression and rate limits.
 - **Postgres**: hosted separately. We use PlanetScale Postgres; any Postgres 15 or later works.
 
 ## Set up a server
@@ -73,9 +73,9 @@ They run inside the app, which also catches up when it starts. A lease in the da
 
 ## Rate limits
 
-Set per IP in `deploy/caddy/Caddyfile`. Rebuild the caddy image after changing them.
+Set in `deploy/caddy/Caddyfile`. Rebuild the caddy image after changing them.
 
-| Path | Method | Limit per IP |
+| Path | Method | Limit |
 | --- | --- | --- |
 | `/oauth/register`, `/connect/approve` | POST | 10 per hour each |
 | `/key` | POST | 5 per hour |
@@ -83,7 +83,7 @@ Set per IP in `deploy/caddy/Caddyfile`. Rebuild the caddy image after changing t
 | `/api/mcp`, `/api/check` | POST | 300 per hour |
 | Pages, feeds and JSON | GET | 240 per minute |
 
-If you put a CDN or load balancer in front of Caddy, set Caddy's `trusted_proxies`; otherwise every visitor shares the proxy's IP and its limits.
+If you put a CDN or load balancer in front of Caddy, set Caddy's `trusted_proxies`; otherwise all visitors share one set of limits.
 
 ## Backups
 

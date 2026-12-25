@@ -1,4 +1,4 @@
-# Caddy with per-IP rate limits, which it doesn't have built in.
+# Caddy with rate limits, which it doesn't have built in.
 FROM --platform=$BUILDPLATFORM caddy:2.11.9-builder-alpine@sha256:9b3b78b3c3217d80a9c3b1ed0bef225f88a08b13b6ab49d2acb9c25236ce2d8b AS build
 ARG TARGETOS TARGETARCH
 RUN GOOS=$TARGETOS GOARCH=$TARGETARCH xcaddy build v2.11.9 \
