@@ -68,7 +68,7 @@ templ docsPage(cfg *config.Config) {
 							Let your AI assistant check your project, with no sign-in.
 						}
 						@term("Schedule") {
-							Run the check weekly from a cron job or a coding agent on your machine.
+							Run the check from a cron job or a coding agent, or get alerts in chat from a server.
 						}
 						@term("Browse") {
 							Search and filter recent advisories and known exploited CVEs. Every view has a shareable link.
@@ -240,6 +240,13 @@ templ docsPage(cfg *config.Config) {
 						Save the line for your project as <code class={ inlineCode }>~/.config/watchpost/check.sh</code> and schedule it:
 					</p>
 					@codeBlock("script-cron", scriptCronLine, false)
+					<h3 class="mt-2 font-semibold">On a server, with alerts in chat</h3>
+					<p class="leading-relaxed">
+						<code class={ inlineCode }>watchpost-agent</code> is a small program that checks what's installed on a server
+						every hour and posts new issues to Meown, Slack or a webhook. It remembers what it already posted on your
+						server, so nothing is stored here.
+						<a href={ templ.SafeURL(cfg.SourceURL + "/blob/main/docs/agent.md") } class="link">Set up the agent</a>.
+					</p>
 				}
 				@docsSection("agents", "For AI agents") {
 					<p class="leading-relaxed">Everything public is easy for LLMs and crawlers to read:</p>

@@ -1,4 +1,5 @@
 /bin/
+/dist/
 
 # Local settings and secrets
 .env*

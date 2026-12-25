@@ -1,0 +1,26 @@
+name: Release
+
+# Publishes watchpost-agent downloads when a maintainer pushes a version tag
+# such as v0.1.0. PRs never reach this workflow, so its write token isn't
+# exposed to them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: go test ./internal/agent
+      - run: just agent-release "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
