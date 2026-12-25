@@ -163,7 +163,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **What we accept from assistants (`report_stack`)**
 - A strict schema, not trust in the assistant: ecosystem from a fixed list, package names and versions matching each ecosystem's format, length caps, at most 5,000 items per stack, labels limited to short slugs (`^[a-z0-9-]{1,32}$`).
-- Reject anything that looks like a path, hostname, IP, email, URL, or secret (known key prefixes or high-entropy strings). Rejected items are dropped and listed back to the assistant, never stored or logged.
+- Reject anything that looks like a path, hostname, email, URL, or secret (known key prefixes or high-entropy strings). Rejected items are dropped and listed back to the assistant, never stored or logged.
 - Nothing from the request body is logged, and the `Authorization` header is never logged.
 
 **What we send to assistants**
@@ -185,7 +185,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Abuse**
 - No webhooks: the server never sends requests to user-supplied URLs, which rules out SSRF.
-- Per-IP rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
+- Rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
 - Alert if `sync_state.last_success_at` is more than 30 minutes old.
 
 **Platform**

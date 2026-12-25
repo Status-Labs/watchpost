@@ -6,9 +6,6 @@
 			wrap json
 			fields {
 				request delete
-				remote_ip delete
-				remote delete
-				key delete
 			}
 		}
 	}
