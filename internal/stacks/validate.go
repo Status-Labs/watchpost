@@ -3,6 +3,7 @@ package stacks
 import (
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/Status-Labs/watchpost/internal/catalog"
@@ -84,7 +85,7 @@ func rejectReason(in Item) string {
 	switch {
 	case !catalog.IsEcosystem(in.Ecosystem):
 		return "unsupported ecosystem"
-	case looksSecret(name) || looksSecret(version):
+	case nameLooksSecret(in.Ecosystem, name) || looksSecret(version):
 		return reasonSecret
 	case name == "" || len(name) > maxName:
 		return reasonName
@@ -102,6 +103,15 @@ func rejectReason(in Item) string {
 		return reasonName
 	}
 	return ""
+}
+
+// nameLooksSecret checks Go and Swift names one path segment at a time: a long
+// path such as github.com/aws/aws-sdk-go-v2/credentials looks random as a whole.
+func nameLooksSecret(ecosystem, name string) bool {
+	if ecosystem != "Go" && ecosystem != "SwiftURL" {
+		return looksSecret(name)
+	}
+	return secretPrefix.MatchString(name) || slices.ContainsFunc(strings.Split(name, "/"), looksSecret)
 }
 
 // looksSecret spots known key prefixes and long random-looking runs.

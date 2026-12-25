@@ -37,6 +37,8 @@ func TestValidateRejects(t *testing.T) {
 		{Item{"Go", "10.0.0.12/internal", v}, "looks like an IP address"},
 		{Item{"npm", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", v}, "looks like a secret"},
 		{Item{"npm", "lodash", "sk-proj-AbCdEf0123456789xyzXYZ"}, "looks like a secret"},
+		{Item{"Go", "example.com/ghp_abcdefghijklmnopqrstuvwxyz0123456789", v}, "looks like a secret"},
+		{Item{"Go", "example.com/q8Zr2LmP0vXy7TnKw4Hs9DbFj3GcQe1Ua5", v}, "looks like a secret"},
 		{Item{"Debian", "openssl", v}, "unsupported ecosystem"},
 		{Item{"npm", "has space", v}, "invalid package name"},
 		{Item{"npm", "", v}, "invalid package name"},
@@ -57,6 +59,18 @@ func TestValidateRejects(t *testing.T) {
 		}
 		if len(rejected[0].Name) > 80 {
 			t.Errorf("name not cut: %v", rejected[0])
+		}
+	}
+}
+
+func TestValidateAcceptsLongModulePaths(t *testing.T) {
+	for _, name := range []string{
+		"github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+		"github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+		"github.com/yuin/goldmark-highlighting/v2",
+	} {
+		if _, rejected := Validate([]Item{{"Go", name, "v2.0.0-20230729083705-37449abec8cc"}}); len(rejected) > 0 {
+			t.Errorf("rejected %v", rejected)
 		}
 	}
 }
