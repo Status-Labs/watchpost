@@ -1,6 +1,8 @@
 package web
 
 import (
+	"strings"
+
 	"github.com/Status-Labs/watchpost/internal/assets"
 	"github.com/Status-Labs/watchpost/internal/config"
 )
@@ -62,6 +64,8 @@ templ Layout(p Page) {
 			<link rel="manifest" href="/manifest.webmanifest"/>
 			<link rel="preload" as="font" type="font/woff2" crossorigin href={ mainFont }/>
 			<link rel="stylesheet" href={ assets.URL("app.css") }/>
+			// Not deferred, and after the stylesheet: it sets the theme before first paint.
+			<script src={ assets.URL("js/theme.js") }></script>
 			<script defer src={ assets.URL("vendor/htmx-2.0.11.min.js") }></script>
 			<script type="module" src={ assets.URL("js/app.js") }></script>
 			if p.JSONLD != nil {
@@ -69,7 +73,7 @@ templ Layout(p Page) {
 			}
 		</head>
 		<body class="flex min-h-full flex-col font-sans">
-			@siteHeader(p.Config)
+			@siteHeader(p.Config, p.Canonical)
 			<main id="main" class="flex-1">
 				{ children... }
 			</main>
@@ -78,15 +82,33 @@ templ Layout(p Page) {
 	</html>
 }
 
-templ siteHeader(cfg *config.Config) {
+// current is the aria-current value of a nav link: the page itself, or a page under it.
+func current(link, page string) string {
+	switch {
+	case page == link:
+		return "page"
+	case strings.HasPrefix(page, link+"/"):
+		return "true"
+	}
+	return "false"
+}
+
+// The active item is filled in.
+const navItem = "label min-h-11 content-center text-muted hover:bg-subtle hover:text-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background aria-[current=true]:bg-foreground aria-[current=true]:text-background"
+
+templ siteHeader(cfg *config.Config, page string) {
 	<header class="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
 		<div class="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-			<a href="/" aria-label={ cfg.SiteName + " home" } class="min-h-11 content-center">
+			<a href="/" aria-label={ cfg.SiteName + " home" } class="flex min-h-11 items-center">
 				@logo(cfg.SiteName)
 			</a>
-			<nav class="flex items-center gap-1 sm:gap-4">
+			<nav class="flex items-center sm:gap-2">
 				for _, l := range [][2]string{{"/vulns", "CVEs"}, {"/check", "Check"}, {"/rss", "RSS"}, {"/docs", "Docs"}} {
-					<a href={ templ.SafeURL(l[0]) } class="label min-h-11 content-center px-2 text-muted hover:text-foreground">{ l[1] }</a>
+					<a
+						href={ templ.SafeURL(l[0]) }
+						aria-current={ current(l[0], page) }
+						class={ navItem, "px-2.5 sm:px-3" }
+					>{ l[1] }</a>
 				}
 			</nav>
 		</div>
@@ -95,17 +117,31 @@ templ siteHeader(cfg *config.Config) {
 
 templ siteFooter(cfg *config.Config) {
 	<footer class="border-t border-border">
-		<div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+		<div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-muted lg:flex-row lg:items-center lg:justify-between">
 			<p>
-				Vulnerability data from <a href="https://osv.dev" class="underline hover:text-foreground">OSV.dev</a>, licensed under
-				<a href="https://creativecommons.org/licenses/by/4.0/" class="underline hover:text-foreground">CC BY 4.0</a>, and the
-				<a href={ templ.SafeURL(config.KEVCatalogURL) } class="underline hover:text-foreground">CISA KEV catalog</a>.
+				Vulnerability data from <a href="https://osv.dev" class="link">OSV.dev</a>, licensed under
+				<a href="https://creativecommons.org/licenses/by/4.0/" class="link">CC BY 4.0</a>, and the
+				<a href={ templ.SafeURL(config.KEVCatalogURL) } class="link">CISA KEV catalog</a>.
 			</p>
 			<nav class="flex flex-wrap gap-x-4 gap-y-2">
 				for _, l := range [][2]string{{"/docs", "Docs"}, {cfg.SourceURL, "GitHub"}, {"/llms.txt", "llms.txt"}, {"/.well-known/security.txt", "Security"}} {
 					<a href={ templ.URL(l[0]) } class="label min-h-11 content-center hover:text-foreground sm:min-h-0">{ l[1] }</a>
 				}
 			</nav>
+			@themePicker()
 		</div>
 	</footer>
+}
+
+// themePicker needs theme.js, so it's hidden without JavaScript.
+templ themePicker() {
+	<fieldset class="flex shrink-0 self-start border border-border-strong bg-surface lg:self-auto noscript:hidden">
+		<legend class="sr-only">Theme</legend>
+		for _, theme := range [][2]string{{"dark", "Dark"}, {"light", "Light"}} {
+			<label class="label relative flex min-h-11 cursor-pointer items-center px-4 text-muted not-has-checked:hover:bg-subtle has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground">
+				<input type="radio" name="theme" value={ theme[0] } checked?={ theme[0] == "dark" } autocomplete="off" class="sr-only"/>
+				{ theme[1] }
+			</label>
+		}
+	</fieldset>
 }

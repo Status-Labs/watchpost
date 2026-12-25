@@ -163,7 +163,7 @@ func copyButton(target, label string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" class=\"label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" class=\"btn-secondary\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -469,7 +469,7 @@ func vulnList(list []vulns.Summary) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" class=\"flex flex-col gap-1.5 px-4 py-3 hover:bg-background sm:flex-row sm:items-start sm:gap-4\"><div class=\"flex items-center justify-between gap-3 sm:w-28 sm:shrink-0 sm:pt-0.5\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" class=\"flex flex-col gap-1.5 px-4 py-3 hover:bg-subtle sm:flex-row sm:items-start sm:gap-4\"><div class=\"flex items-center justify-between gap-3 sm:w-28 sm:shrink-0 sm:pt-0.5\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -728,7 +728,7 @@ func promptTabs(guides []agentGuide, expanded bool) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, " class=\"label min-h-11 px-3 text-center text-muted not-aria-selected:hover:text-foreground aria-selected:bg-foreground aria-selected:text-background\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, " class=\"label min-h-11 px-3 text-center text-muted not-aria-selected:hover:bg-subtle not-aria-selected:hover:text-foreground aria-selected:bg-foreground aria-selected:text-background\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -919,7 +919,7 @@ func promptTabs(guides []agentGuide, expanded bool) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, " class=\"group border-t border-border\"><summary class=\"flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm text-muted hover:text-foreground [&::-webkit-details-marker]:hidden\"><span class=\"min-w-0 flex-1 truncate font-mono text-xs group-open:hidden\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, " class=\"group border-t border-border\"><summary class=\"flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm text-muted hover:bg-subtle hover:text-foreground [&::-webkit-details-marker]:hidden\"><span class=\"min-w-0 flex-1 truncate font-mono text-xs group-open:hidden\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -20,7 +20,7 @@ var docsSections = []vulns.Option{
 	{Value: "data", Label: "Data sources"},
 }
 
-const inlineCode = "break-all font-mono text-xs"
+const inlineCode = "break-all font-mono text-sm"
 
 func categoryNames() string {
 	var labels []string
@@ -54,13 +54,13 @@ templ docsPage(cfg *config.Config) {
 					<p class="mt-2 text-muted">Everything { cfg.SiteName } does, on one page.</p>
 				</header>
 				@docsSection("about", "What it is") {
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						{ cfg.SiteName } collects public vulnerability data (CVEs and security advisories) and tells you when one
 						affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no
 						names.
 					</p>
-					<p class="text-sm leading-relaxed">Ways to use it:</p>
-					<ul class="flex flex-col gap-2 text-sm">
+					<p class="leading-relaxed">Ways to use it:</p>
+					<ul class="flex flex-col gap-2">
 						@term("Check") {
 							Drop a lockfile on the site and see what affects you. Nothing is stored.
 						}
@@ -79,28 +79,28 @@ templ docsPage(cfg *config.Config) {
 					</ul>
 				}
 				@docsSection("check", "Check your dependencies") {
-					<p class="text-sm leading-relaxed">
-						<a href="/check" class="underline hover:text-brand">Drop a lockfile</a>
+					<p class="leading-relaxed">
+						<a href="/check" class="link">Drop a lockfile</a>
 						(package-lock.json, pnpm-lock.yaml, yarn.lock, requirements.txt, poetry.lock, uv.lock, Cargo.lock, go.mod,
 						Gemfile.lock or composer.lock) and see every known vulnerability affecting the exact versions you have
 						installed. Your file is read in your browser: only package names and versions are sent, and nothing is
 						stored. package.json alone doesn't work, because it holds version ranges rather than installed
 						versions.
 					</p>
-					<p class="text-sm leading-relaxed">Scripts can use the same check. No key needed:</p>
+					<p class="leading-relaxed">Scripts can use the same check. No key needed:</p>
 					@codeBlock("curl-example", curlExample(cfg), false)
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Leave out <code class={ inlineCode }>?format=text</code> { "for" } JSON. Up to 5,000 packages per request.
 					</p>
 				}
 				@docsSection("browse", "Browse CVEs") {
-					<p class="text-sm leading-relaxed">
-						<a href="/vulns" class="underline hover:text-brand">The CVE list</a>
+					<p class="leading-relaxed">
+						<a href="/vulns" class="link">The CVE list</a>
 						opens on critical CVEs, newest first. It combines open source package advisories with CISA's
 						catalog of known exploited vulnerabilities, which also covers operating systems, devices and commercial
 						software. Results update as you change the filters:
 					</p>
-					<ul class="flex flex-col gap-2 text-sm">
+					<ul class="flex flex-col gap-2">
 						@term("Search") {
 							A CVE or advisory ID, part of a package name, or a word from the summary or product.
 						}
@@ -118,7 +118,7 @@ templ docsPage(cfg *config.Config) {
 							CISA doesn't publish severity scores, so the exploited view shows every severity unless you pick one.
 						}
 					</ul>
-					<p class="text-sm leading-relaxed">Filters live in the URL, so you can bookmark or share any view:</p>
+					<p class="leading-relaxed">Filters live in the URL, so you can bookmark or share any view:</p>
 					@examples([]vulns.Option{
 						{Value: "/vulns?type=exploited", Label: "Everything CISA lists as exploited"},
 						{Value: "/vulns?category=databases&severity=critical,high", Label: "Critical and high, databases"},
@@ -126,30 +126,30 @@ templ docsPage(cfg *config.Config) {
 						{Value: "/vulns?q=log4j&severity=all", Label: "Search for a package or product"},
 						{Value: "/vulns?type=malware", Label: "Malicious packages"},
 					})
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Each advisory has its own page, like <code class={ inlineCode }>/vulns/GHSA-xxxx-xxxx-xxxx</code>. A CVE ID such as
 						<code class={ inlineCode }>/vulns/CVE-2026-1234</code> takes you to the matching advisory, or to CISA's entry for an
 						exploited CVE that no package advisory covers. Advisories for exploited CVEs carry an Exploited badge.
 					</p>
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Malicious-package reports (fake look-alike packages) are hidden by default because hundreds arrive each
 						week. Choose “Malicious packages” or “Everything” under Show to see them.
 					</p>
 				}
 				@docsSection("rss", "RSS feeds") {
-					<p class="text-sm leading-relaxed">
-						<a href="/rss" class="underline hover:text-brand">Build a feed</a>
+					<p class="leading-relaxed">
+						<a href="/rss" class="link">Build a feed</a>
 						by picking what to include: known exploited CVEs, severities, languages, categories, packages or a keyword.
 						You get a feed URL to copy and a preview of what it will show. The “RSS for this view” link
 						on the CVE list opens the builder with your current filters.
 					</p>
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Feeds are public and need no key. The filters are part of the URL, so anyone who sees it (your feed reader,
 						a Slack channel) can see what you follow. Stick to languages and categories, or public packages you
 						don't mind sharing.
 					</p>
-					<h3 class="mt-2 text-sm font-semibold">Where to use it</h3>
-					<ul class="flex flex-col gap-2 text-sm">
+					<h3 class="mt-2 font-semibold">Where to use it</h3>
+					<ul class="flex flex-col gap-2">
 						@term("Feed readers") {
 							Paste the feed URL into Feedly, NetNewsWire, Inoreader or any RSS reader.
 						}
@@ -168,17 +168,17 @@ templ docsPage(cfg *config.Config) {
 					</ul>
 				}
 				@docsSection("mcp", "MCP server") {
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Any AI app or coding agent that supports MCP servers can check your project for you. The server needs no
 						sign-in and stores nothing.
 					</p>
-					<h3 class="mt-2 text-sm font-semibold">Set it up</h3>
-					<p class="text-sm leading-relaxed">Pick your app: add the server once, then paste the prompt.</p>
+					<h3 class="mt-2 font-semibold">Set it up</h3>
+					<p class="leading-relaxed">Pick your app: add the server once, then paste the prompt.</p>
 					@promptTabs(agentGuides(cfg), true)
-					<p class="text-sm leading-relaxed">Other apps take the server as a remote (Streamable HTTP) MCP server, usually with a config like this:</p>
+					<p class="leading-relaxed">Other apps take the server as a remote (Streamable HTTP) MCP server, usually with a config like this:</p>
 					@codeBlock("mcp-config", mcpConfigJSON(cfg), false)
-					<h3 class="mt-2 text-sm font-semibold">Tools</h3>
-					<ul class="flex flex-col gap-2 text-sm">
+					<h3 class="mt-2 font-semibold">Tools</h3>
+					<ul class="flex flex-col gap-2">
 						@term("check_packages") {
 							Check a list of packages and versions. Returns the known vulnerabilities, known exploited first, then
 							worst first, with the versions that fix them.
@@ -190,19 +190,19 @@ templ docsPage(cfg *config.Config) {
 							Full details for one advisory or CVE, including whether it's known to be exploited.
 						}
 					</ul>
-					<h3 class="mt-2 text-sm font-semibold">Optional: keep your stacks</h3>
-					<p class="text-sm leading-relaxed">
+					<h3 class="mt-2 font-semibold">Optional: keep your stacks</h3>
+					<p class="leading-relaxed">
 						If you'd like { cfg.SiteName } to remember your stacks between sessions, use
 						<code class={ inlineCode }>{ cfg.URL("/api/mcp/workspace") }</code> instead. It adds <code class={ inlineCode }>report_stack</code>,
 						<code class={ inlineCode }>get_alerts</code>, <code class={ inlineCode }>list_stacks</code>, <code class={ inlineCode }>delete_stack</code> and
 						<code class={ inlineCode }>delete_workspace</code>. There's still no account: your app opens a { cfg.SiteName } page where you
 						click “Create a private workspace”, and gets its token directly, so it never passes through the
 						chat. Apps that can't sign in this way can
-						<a href="/key" class="underline hover:text-brand">get a key</a>
+						<a href="/key" class="link">get a key</a>
 						and keep it in an environment variable. Workspaces unused for 90 days are deleted.
 					</p>
-					<h3 class="mt-2 text-sm font-semibold">Keep it anonymous</h3>
-					<ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
+					<h3 class="mt-2 font-semibold">Keep it anonymous</h3>
+					<ul class="flex list-disc flex-col gap-1 pl-5 text-muted">
 						<li>Only package names and versions are accepted. Anything that looks like a path, hostname, email or secret is rejected.</li>
 						<li>Leave out private or internal packages: public advisories don't cover them, and their names can identify your company.</li>
 						<li>Name stacks generically (“laptop”, “web-app”), never anything that can be traced back to you or your company.</li>
@@ -210,40 +210,40 @@ templ docsPage(cfg *config.Config) {
 					</ul>
 				}
 				@docsSection("automate", "Run checks on a schedule") {
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						The most private setup: a job on your own machine checks your project every week. Nothing is stored
 						anywhere, and the report stays on your machine.
 					</p>
-					<h3 class="mt-2 text-sm font-semibold">With a coding agent</h3>
-					<p class="text-sm leading-relaxed">
+					<h3 class="mt-2 font-semibold">With a coding agent</h3>
+					<p class="leading-relaxed">
 						Coding agents with a non-interactive mode can run the check unattended. Add the MCP server (above), then
 						save this prompt as <code class={ inlineCode }>~/.config/watchpost/check-prompt.txt</code>:
 					</p>
 					@codeBlock("scheduled-prompt", scheduledCheckPrompt(cfg), true)
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Then run it from cron (<code class={ inlineCode }>crontab -e</code>). Each line below runs every Monday at 9:00 and lets the
 						agent only read files and call <code class={ inlineCode }>check_packages</code>, so it can't edit files or run commands.
 					</p>
 					@scheduledGuides(agentGuides(cfg))
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Codex runs <code class={ inlineCode }>codex exec</code> in a read-only sandbox. Other agents work the same way through their
 						non-interactive mode (for example <code class={ inlineCode }>gemini -p</code>): allow only file reads and
 						<code class={ inlineCode }>check_packages</code>.
 					</p>
-					<h3 class="mt-2 text-sm font-semibold">With a script, no AI</h3>
-					<p class="text-sm leading-relaxed">
+					<h3 class="mt-2 font-semibold">With a script, no AI</h3>
+					<p class="leading-relaxed">
 						List exact installed versions with your ecosystem's own tools, shape them with
-						<a href="https://jqlang.org" class="underline hover:text-brand">jq</a>, and post them. Run from the project folder:
+						<a href="https://jqlang.org" class="link">jq</a>, and post them. Run from the project folder:
 					</p>
 					@scripts(scriptSnippets(cfg))
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Save the line for your project as <code class={ inlineCode }>~/.config/watchpost/check.sh</code> and schedule it:
 					</p>
 					@codeBlock("script-cron", scriptCronLine, false)
 				}
 				@docsSection("agents", "For AI agents") {
-					<p class="text-sm leading-relaxed">Everything public is easy for LLMs and crawlers to read:</p>
-					<ul class="flex flex-col gap-2 text-sm">
+					<p class="leading-relaxed">Everything public is easy for LLMs and crawlers to read:</p>
+					<ul class="flex flex-col gap-2">
 						@term("/llms.txt") {
 							A short guide to the site.
 						}
@@ -262,32 +262,32 @@ templ docsPage(cfg *config.Config) {
 					</ul>
 				}
 				@docsSection("privacy", "Privacy and security") {
-					<ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
+					<ul class="flex list-disc flex-col gap-1 pl-5 text-muted">
 						<li>No accounts, emails or names.</li>
 						<li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing, and we never log which packages you checked.</li>
 						<li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li>
 						<li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li>
 						<li>
 							Found a security issue? Please
-							<a href={ templ.URL(cfg.SourceURL + "/security/advisories/new") } class="underline hover:text-brand">report it privately</a>, never in a public issue.
+							<a href={ templ.URL(cfg.SourceURL + "/security/advisories/new") } class="link">report it privately</a>, never in a public issue.
 						</li>
 					</ul>
 				}
 				@docsSection("data", "Data sources") {
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Vulnerability data comes from
-						<a href="https://osv.dev" class="underline hover:text-brand">OSV.dev</a>
+						<a href="https://osv.dev" class="link">OSV.dev</a>
 						(licensed under CC BY 4.0) and is refreshed every 15 minutes. It covers open source package ecosystems:
 						npm, PyPI, Go, crates.io, Maven, NuGet, Packagist, RubyGems and more.
 					</p>
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						Known exploited vulnerabilities come from
-						<a href={ templ.SafeURL(config.KEVCatalogURL) } class="underline hover:text-brand">CISA's KEV catalog</a>, refreshed hourly. It lists CVEs that attackers are using right now, including operating systems, devices
+						<a href={ templ.SafeURL(config.KEVCatalogURL) } class="link">CISA's KEV catalog</a>, refreshed hourly. It lists CVEs that attackers are using right now, including operating systems, devices
 						and commercial software that no package advisory covers.
 					</p>
-					<p class="text-sm leading-relaxed">
+					<p class="leading-relaxed">
 						{ cfg.SiteName } is open source under the MIT license.
-						<a href={ templ.URL(cfg.SourceURL) } class="underline hover:text-brand">Read the code</a>, run your own copy, or help build it.
+						<a href={ templ.URL(cfg.SourceURL) } class="link">Read the code</a>, run your own copy, or help build it.
 					</p>
 				}
 			</article>
@@ -304,7 +304,7 @@ templ docsSection(id, title string) {
 
 templ term(title string) {
 	<li class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-		<span class="shrink-0 font-mono text-xs sm:w-32 sm:pt-0.5">{ title }</span>
+		<span class="shrink-0 font-mono text-sm sm:w-36 sm:pt-0.5">{ title }</span>
 		<span class="min-w-0 text-muted">
 			{ children... }
 		</span>
@@ -348,7 +348,7 @@ templ examples(items []vulns.Option) {
 	<ul class="divide-y divide-border border border-border bg-surface">
 		for _, e := range items {
 			<li>
-				<a href={ templ.SafeURL(e.Value) } class="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+				<a href={ templ.SafeURL(e.Value) } class="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 					<span class="text-sm">{ e.Label }</span>
 					<span class="break-all font-mono text-xs text-muted">{ e.Value }</span>
 				</a>

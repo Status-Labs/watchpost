@@ -135,7 +135,7 @@ func homePage(cfg *config.Config, o *vulns.Overview) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" class=\"label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black\">View on GitHub</a></section></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" class=\"btn-pill bg-brand text-brand-foreground\">View on GitHub</a></section></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -268,7 +268,7 @@ func severityCounts(counts map[string]int64) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var12 = []any{tile, "hover:bg-background"}
+				var templ_7745c5c3_Var12 = []any{tile, "hover:bg-subtle"}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var12...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -377,7 +377,7 @@ func severityCounts(counts map[string]int64) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var16 = []any{tile, "hover:bg-background"}
+			var templ_7745c5c3_Var16 = []any{tile, "hover:bg-subtle"}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var16...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -413,7 +413,7 @@ func severityCounts(counts map[string]int64) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</a></li><li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</a></li><li class=\"col-span-2 lg:col-span-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -425,7 +425,7 @@ func severityCounts(counts map[string]int64) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var18 = []any{tile, "hover:bg-background"}
+			var templ_7745c5c3_Var18 = []any{tile, "hover:bg-subtle"}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var18...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -524,7 +524,7 @@ func hero(cfg *config.Config) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<section class=\"flex flex-col items-start gap-5 border-b border-border py-10 sm:py-12\"><h1 class=\"max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl\">Know when a CVE <span class=\"inline-block size-[0.7em] translate-y-[0.05em] rounded-full bg-brand\" aria-hidden=\"true\"></span> hits your stack.</h1><p class=\"label text-muted\">Public vulnerability data. Private checks. Nothing stored. No sign-up.</p><div class=\"flex flex-wrap gap-3\"><a href=\"/check\" class=\"label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black\">Check your dependencies</a> <a href=\"/vulns\" class=\"label inline-flex min-h-11 items-center rounded-full bg-muted px-5 text-background\">Browse CVEs</a></div><div class=\"w-full max-w-2xl\"><h2 class=\"label mb-2 text-muted\">Set up your AI assistant</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<section class=\"flex flex-col items-start gap-5 border-b border-border py-10 sm:py-12\"><h1 class=\"max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl\">Know when a CVE <span class=\"inline-block size-[0.7em] translate-y-[0.05em] rounded-full bg-brand\" aria-hidden=\"true\"></span> hits your stack.</h1><p class=\"label text-muted\">Public vulnerability data. Private checks. Nothing stored. No sign-up.</p><div class=\"flex flex-wrap gap-3\"><a href=\"/check\" class=\"btn-pill bg-brand text-brand-foreground\">Check your dependencies</a> <a href=\"/vulns\" class=\"btn-pill bg-subtle\">Browse CVEs</a></div><div class=\"w-full max-w-2xl\"><h2 class=\"label mb-2 text-muted\">Set up your AI assistant</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -595,13 +595,13 @@ func howItWorks() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<span class=\"block size-7 bg-black\"></span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<span class=\"block size-7 bg-brand-foreground\"></span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = howStep("We watch OSV and CISA", "New advisories for npm, PyPI, Go, crates.io, Maven and more every 15 minutes, plus CISA's list of CVEs attackers are exploiting.", "bg-brand text-black").Render(templ.WithChildren(ctx, templ_7745c5c3_Var25), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = howStep("We watch OSV and CISA", "New advisories for npm, PyPI, Go, crates.io, Maven and more every 15 minutes, plus CISA's list of CVEs attackers are exploiting.", "bg-brand text-brand-foreground").Render(templ.WithChildren(ctx, templ_7745c5c3_Var25), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -617,13 +617,13 @@ func howItWorks() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<span class=\"block size-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-background\"></span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<span class=\"block size-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-foreground\"></span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = howStep("Run it on a schedule", "A cron job or coding agent on your machine checks every week and reports what affects you, with the versions that fix it.", "bg-muted text-background").Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = howStep("Run it on a schedule", "A cron job or coding agent on your machine checks every week and reports what affects you, with the versions that fix it.", "bg-subtle").Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -39,7 +39,7 @@ templ copyButton(target, label string) {
 		type="button"
 		hidden
 		data-copy-target={ target }
-		class="label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background"
+		class="btn-secondary"
 	>{ label }</button>
 }
 
@@ -103,7 +103,7 @@ templ vulnList(list []vulns.Summary) {
 				<li>
 					<a
 						href={ templ.SafeURL(config.VulnPath(v.ID)) }
-						class="flex flex-col gap-1.5 px-4 py-3 hover:bg-background sm:flex-row sm:items-start sm:gap-4"
+						class="flex flex-col gap-1.5 px-4 py-3 hover:bg-subtle sm:flex-row sm:items-start sm:gap-4"
 					>
 						<div class="flex items-center justify-between gap-3 sm:w-28 sm:shrink-0 sm:pt-0.5">
 							// CISA entries without a package advisory have no severity score.
@@ -168,7 +168,7 @@ templ promptTabs(guides []agentGuide, expanded bool) {
 					if i > 0 {
 						tabindex="-1"
 					}
-					class="label min-h-11 px-3 text-center text-muted not-aria-selected:hover:text-foreground aria-selected:bg-foreground aria-selected:text-background"
+					class="label min-h-11 px-3 text-center text-muted not-aria-selected:hover:bg-subtle not-aria-selected:hover:text-foreground aria-selected:bg-foreground aria-selected:text-background"
 				>{ g.Label }</button>
 			}
 		</div>
@@ -183,7 +183,7 @@ templ promptTabs(guides []agentGuide, expanded bool) {
 				}
 				@step("2", "Then paste this prompt", "prompt-"+g.ID, "Copy prompt") {
 					<details open?={ expanded } class="group border-t border-border">
-						<summary class="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+						<summary class="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm text-muted hover:bg-subtle hover:text-foreground [&::-webkit-details-marker]:hidden">
 							<span class="min-w-0 flex-1 truncate font-mono text-xs group-open:hidden">{ firstLine(g.Prompt) }</span>
 							<span class="hidden flex-1 font-mono text-xs group-open:inline">Full prompt</span>
 							<span class="label shrink-0">
