@@ -77,6 +77,7 @@ Only hashes of tokens and keys are stored.
 |---|---|---|
 | **MCP** | Already set up | The assistant calls `get_alerts`, e.g. at the start of a session. |
 | **Public RSS** | Build one at `/rss` | Pick known exploited, severities, languages, categories, packages or a keyword; copy the feed URL. Public data only, no key; we never learn who subscribes. The filters are in the URL, so the builder warns against listing private package names. |
+| **Agent** | Install `watchpost-agent` on a server | Checks installed packages hourly and posts new issues to Meown, Slack or a webhook. See "Agent". |
 
 **No private feeds (decided Oct 2026).** RSS has no login, so a per-workspace feed would need a secret in its URL, and a leaked URL would show which of someone's packages are vulnerable. Feed readers and Slack would hold that URL. Instead, comparisons that involve a person's stack happen through MCP, or on their own machine (see "Check without storing anything").
 
@@ -93,6 +94,13 @@ What shipped:
 - `POST /api/check` (JSON, or `?format=text` for cron output). Advisories we don't have are fetched into memory, never written, so the database doesn't reflect what anyone checked.
 - **MCP split:** `/api/mcp` is now the no-sign-in default with `check_packages`, `search_vulns` and `get_vuln`. The OAuth workspace tools moved to `/api/mcp/workspace`, which is optional.
 - Docs: "Run checks on a schedule" with a prompt for unattended coding agents (a Claude Code cron example limited to file reads and `check_packages`) and no-AI `jq` + `curl` scripts for npm, Python, Go and Rust.
+
+## Agent (built Dec 2026)
+
+`watchpost-agent` is a small separate program for servers. It reads Go programs and lockfiles, sends names and versions to `/api/check`, and posts new issues to Meown, Slack or a webhook. What was already posted is remembered on the user's machine, so Watchpost still stores nothing. Setup: `docs/agent.md`.
+
+- Alerts hold structured fields only, never advisory text, for the same reason as MCP tools.
+- System packages have no version data here, so they're matched by name against CISA's list and posted as "check whether this affects you". OS package matching (see "Later") would replace that.
 
 ## MCP tools
 
@@ -184,7 +192,7 @@ This app stores a map of which software people run, and an assistant connected t
 - Rendered as plain text, escaped in RSS and markdown, parameterized SQL only.
 
 **Abuse**
-- No webhooks: the server never sends requests to user-supplied URLs, which rules out SSRF.
+- The server never sends requests to user-supplied URLs, which rules out SSRF. Webhooks come from `watchpost-agent`, on the user's own machine.
 - Rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
 - Alert if `sync_state.last_success_at` is more than 30 minutes old.
 

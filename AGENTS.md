@@ -30,6 +30,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 ## Layout
 
 - `cmd/watchpost`: the binary: `serve`, `migrate` and `healthcheck`.
+- `cmd/watchpost-agent`, `internal/agent`: a separate program people run on their own servers. It checks installed packages through `/api/check` and posts to Meown, Slack or a webhook. Standard library and `internal/text` only: no database code or new dependencies.
 - `internal/server`: wires everything together; security headers.
 - `internal/db`: migrations, sqlc queries and the connection pool. The app connects through a transaction pooler, so never rely on session state: no session advisory locks, temp tables or `SET`.
 - `internal/osv`, `internal/kev`: the OSV and CISA KEV syncs.
@@ -54,7 +55,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 - CVE text from OSV and CISA is untrusted, and MCP clients may have a shell. Render it as plain text, never with `templ.Raw` or `innerHTML`. Escape it in RSS and markdown (`internal/text`). MCP tools return structured fields; free text only from `get_vuln`, sanitized and labeled untrusted.
 - Pass values to SQL as parameters, through sqlc where possible. Never put them in the query text.
 - The CSP allows only our own scripts and styles: no inline scripts, event handlers or `style` attributes.
-- The server never makes requests to user-supplied URLs.
+- The server never makes requests to user-supplied URLs. Only `watchpost-agent` does, from the user's own machine.
 
 **Tokens and caching.**
 - No secret in a URL, a log line or a tool response. Tokens are stored as hashes only.
