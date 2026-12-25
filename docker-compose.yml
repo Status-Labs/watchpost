@@ -1,4 +1,4 @@
-# Local development database. Tests start their own containers.
+# Local development database. For production, see deploy/.
 name: watchpost
 services:
   postgres:
@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: watchpost
       POSTGRES_DB: watchpost
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 

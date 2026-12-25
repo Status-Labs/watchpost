@@ -1,0 +1,85 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/assets"
+	"github.com/Status-Labs/watchpost/internal/config"
+)
+
+const lockfileNames = "package-lock.json, pnpm-lock.yaml, yarn.lock, requirements.txt or pip freeze, poetry.lock, uv.lock, Cargo.lock, go.mod, Gemfile.lock, composer.lock"
+
+// The controls are in no form, so the browser itself can never submit a file.
+// check.js reads files locally and fills in the templates.
+templ checkPage(cfg *config.Config) {
+	@Layout(Page{
+		Title:       "Check your dependencies",
+		Description: "Drop a lockfile to see which known vulnerabilities affect your packages. Parsed in your browser; nothing is stored.",
+		Canonical:   "/check",
+		Config:      cfg,
+	}) {
+		<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
+			<header class="flex flex-col gap-2">
+				<h1 class="text-3xl font-semibold tracking-tight">Check your dependencies</h1>
+				<p class="text-sm text-muted">
+					Drop a lockfile to see which known vulnerabilities affect your packages. Files are read in your browser: only
+					package names and versions are sent, and nothing is stored. No sign-up.
+				</p>
+			</header>
+			<noscript>
+				<p class="border border-border-strong px-4 py-3 text-sm">
+					Your files are read by JavaScript in your browser, so this page needs it. Without it, use
+					<a href="/docs#automate" class="underline">a script that sends only names and versions</a>.
+				</p>
+			</noscript>
+			<div id="checker" class="flex flex-col gap-6 noscript:hidden">
+				<label
+					id="dropzone"
+					class="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-border-strong p-6 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground data-dragging:border-foreground data-dragging:bg-surface"
+				>
+					<span class="text-sm font-semibold">Drop lockfiles here, or choose files</span>
+					<span class="text-xs text-muted">{ lockfileNames }</span>
+					<input id="files" type="file" multiple class="sr-only"/>
+				</label>
+				<div class="flex flex-col gap-2">
+					<label for="paste" class="label text-muted">Or paste a lockfile, pip freeze output, or a list like “npm lodash 4.17.21”</label>
+					<textarea id="paste" rows="5" spellcheck="false" autocomplete="off" class="border border-border-strong bg-surface p-3 font-mono text-xs"></textarea>
+					<button id="add" type="button" disabled class="label min-h-11 self-start border border-foreground px-4 disabled:opacity-50">Add</button>
+				</div>
+				<p id="problem" role="alert" hidden class="break-words border border-severity-critical px-4 py-3 text-sm"></p>
+				<div id="sources" hidden class="flex flex-col gap-3 border border-border bg-surface p-4">
+					<ul id="source-list" class="flex flex-col gap-1 text-sm"></ul>
+					<button id="check" type="button" class="label min-h-11 bg-foreground px-5 text-background disabled:opacity-60"></button>
+				</div>
+				<section id="outcome" aria-live="polite" class="flex flex-col gap-3 empty:-mt-6"></section>
+			</div>
+			<template id="source-template">
+				<li class="flex items-center justify-between gap-3">
+					<span class="min-w-0 truncate">
+						<span data-label class="font-mono text-xs"></span>
+						<span data-count class="text-muted"></span>
+					</span>
+					<button type="button" class="label min-h-11 shrink-0 text-muted hover:text-foreground">Remove</button>
+				</li>
+			</template>
+			<template id="result-template">
+				<li class="flex flex-col gap-1.5 px-4 py-3">
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<span data-severity class="label inline-flex items-center gap-1.5 whitespace-nowrap">
+							<span class="size-2" aria-hidden="true"></span>
+							<span></span>
+						</span>
+						<span data-package class="break-all font-mono text-sm"></span>
+					</div>
+					<p data-summary class="break-words text-sm text-muted"></p>
+					<div data-ids class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+						<a class="underline"></a>
+					</div>
+				</li>
+			</template>
+			<p class="text-xs text-muted">
+				Want this on a schedule, or from your AI assistant?
+				<a href="/docs#automate" class="underline hover:text-foreground">Run checks on your machine</a>.
+			</p>
+		</div>
+		<script type="module" src={ assets.URL("js/check.js") }></script>
+	}
+}

@@ -1,18 +1,18 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  # Wait a week after a release, so a hijacked package is usually caught before we update.
+  - package-ecosystem: gomod
     directory: /
-    schedule:
-      interval: weekly
-    # Wait a week after a release, so a hijacked package is usually caught before we update.
-    cooldown:
-      default-days: 7
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directories: [/, /deploy/caddy]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

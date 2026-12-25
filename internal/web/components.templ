@@ -1,0 +1,214 @@
+package web
+
+import (
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/vulns"
+	"strconv"
+	"time"
+)
+
+// jsonLD holds upstream text. The encoder escapes <, > and &, so the text can't
+// close the script element.
+func jsonLD(data any) templ.Component {
+	return templ.JSONScript("", data).WithType("application/ld+json")
+}
+
+// LogoMark is two code chevrons forming an eye around a blue pupil. The chevrons
+// follow the text color.
+templ LogoMark(class string) {
+	<svg viewBox="2 12 60 40" class={ class } aria-hidden="true">
+		<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M21 17 L7 32 L21 47"></path>
+			<path d="M43 17 L57 32 L43 47"></path>
+		</g>
+		<circle cx="32" cy="32" r="7" class="fill-logo-accent"></circle>
+	</svg>
+}
+
+// The wordmark is hidden on phones, where the header nav needs the room.
+templ logo(name string) {
+	<span class="inline-flex items-center gap-2">
+		@LogoMark("h-7 w-auto")
+		<span class="hidden font-wordmark text-lg font-bold lowercase tracking-[-0.03em] sm:inline">{ name }</span>
+	</span>
+}
+
+// copyButton copies the text of the element with the given ID. app.js reveals it.
+templ copyButton(target, label string) {
+	<button
+		type="button"
+		hidden
+		data-copy-target={ target }
+		class="label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background"
+	>{ label }</button>
+}
+
+func severityDot(level string) string {
+	switch level {
+	case "critical":
+		return "bg-severity-critical"
+	case "high":
+		return "bg-severity-high"
+	case "medium":
+		return "bg-severity-medium"
+	case "low":
+		return "bg-severity-low"
+	}
+	return "bg-severity-unknown"
+}
+
+func severityLevel(severity *string) string {
+	if severity == nil {
+		return "unknown"
+	}
+	return *severity
+}
+
+// Color always comes with a text label, never on its own.
+templ severityBadge(level string) {
+	<span class="label inline-flex items-center gap-1.5 whitespace-nowrap">
+		<span class={ "size-2", severityDot(level) } aria-hidden="true"></span>
+		<span>{ level }</span>
+	</span>
+}
+
+// Inverted so it stands out next to severity; the text carries the meaning.
+templ exploitedBadge() {
+	<span class="label inline-flex items-center gap-1.5 whitespace-nowrap bg-foreground px-1.5 py-0.5 text-background">
+		<span aria-hidden="true">▲</span>
+		Exploited
+	</span>
+}
+
+templ ransomwareBadge() {
+	<span class="label inline-flex items-center whitespace-nowrap border border-foreground px-1.5 py-0.5">Ransomware</span>
+}
+
+func day(t time.Time) string { return t.UTC().Format(time.DateOnly) }
+
+templ published(t *time.Time, class string) {
+	if t != nil {
+		<time datetime={ isoTime(*t) } class={ "shrink-0 font-mono text-xs text-muted", class }>{ day(*t) }</time>
+	}
+}
+
+const maxPackagesShown = 3
+
+templ vulnList(list []vulns.Summary) {
+	if len(list) == 0 {
+		<div class="border border-border bg-surface px-4 py-10 text-center text-sm text-muted">No vulnerabilities match.</div>
+	} else {
+		<ul class="divide-y divide-border border border-border bg-surface">
+			for _, v := range list {
+				<li>
+					<a
+						href={ templ.SafeURL(config.VulnPath(v.ID)) }
+						class="flex flex-col gap-1.5 px-4 py-3 hover:bg-background sm:flex-row sm:items-start sm:gap-4"
+					>
+						<div class="flex items-center justify-between gap-3 sm:w-28 sm:shrink-0 sm:pt-0.5">
+							// CISA entries without a package advisory have no severity score.
+							if v.Product != nil {
+								@exploitedBadge()
+							} else {
+								@severityBadge(severityLevel(v.Severity))
+							}
+							@published(v.Published, "sm:hidden")
+						</div>
+						<div class="min-w-0 flex-1">
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="truncate font-mono text-sm">{ v.ID }</span>
+								if v.Exploited && v.Product == nil {
+									@exploitedBadge()
+								}
+								if v.Ransomware {
+									@ransomwareBadge()
+								}
+							</div>
+							<div class="line-clamp-2 break-words text-sm text-muted">{ orElse(v.Summary, "No summary") }</div>
+							if v.Product != nil {
+								<div class="mt-1 truncate font-mono text-xs text-muted">{ v.Product.Vendor } / { v.Product.Product }</div>
+							} else if len(v.Packages) > 0 {
+								<div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted">
+									for _, p := range v.Packages[:min(len(v.Packages), maxPackagesShown)] {
+										<span class="max-w-full truncate">{ p.Ecosystem }/{ p.Name }</span>
+									}
+									if hidden := len(v.Packages) - maxPackagesShown; hidden > 0 {
+										<span>+{ strconv.Itoa(hidden) } more</span>
+									}
+								</div>
+							}
+						</div>
+						@published(v.Published, "hidden sm:block sm:pt-0.5")
+					</a>
+				</li>
+			}
+		</ul>
+	}
+}
+
+func orElse(s *string, fallback string) string {
+	if s == nil || *s == "" {
+		return fallback
+	}
+	return *s
+}
+
+// promptTabs shows setup for each AI app: add the MCP server once, then paste a
+// prompt. Without JavaScript every panel shows, one after another.
+templ promptTabs(guides []agentGuide, expanded bool) {
+	<div data-tabs class="w-full border border-border bg-surface">
+		<div role="tablist" aria-label="AI app" class="grid grid-cols-2 border-b border-border sm:grid-cols-4 noscript:hidden">
+			for i, g := range guides {
+				<button
+					type="button"
+					role="tab"
+					id={ "tab-" + g.ID }
+					aria-controls={ "panel-" + g.ID }
+					aria-selected={ strconv.FormatBool(i == 0) }
+					if i > 0 {
+						tabindex="-1"
+					}
+					class="label min-h-11 px-3 text-center text-muted not-aria-selected:hover:text-foreground aria-selected:bg-foreground aria-selected:text-background"
+				>{ g.Label }</button>
+			}
+		</div>
+		for i, g := range guides {
+			<div role="tabpanel" id={ "panel-" + g.ID } aria-labelledby={ "tab-" + g.ID } class={ templ.KV("hidden noscript:block", i > 0) }>
+				<p class="label hidden border-y border-border px-4 py-2 noscript:block">{ g.Label }</p>
+				@step("1", g.Setup.Label, "setup-"+g.ID, "Copy") {
+					<pre id={ "setup-" + g.ID } class="overflow-x-auto border-t border-border px-4 py-3 font-mono text-xs leading-relaxed">{ g.Setup.Code }</pre>
+					if g.SetupNote != "" {
+						<p class="border-t border-border px-4 py-2 text-xs text-muted">{ g.SetupNote }</p>
+					}
+				}
+				@step("2", "Then paste this prompt", "prompt-"+g.ID, "Copy prompt") {
+					<details open?={ expanded } class="group border-t border-border">
+						<summary class="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+							<span class="min-w-0 flex-1 truncate font-mono text-xs group-open:hidden">{ firstLine(g.Prompt) }</span>
+							<span class="hidden flex-1 font-mono text-xs group-open:inline">Full prompt</span>
+							<span class="label shrink-0">
+								<span class="group-open:hidden">Show</span>
+								<span class="hidden group-open:inline">Hide</span>
+							</span>
+						</summary>
+						<pre id={ "prompt-" + g.ID } class="whitespace-pre-wrap break-words border-t border-border p-4 font-mono text-xs leading-relaxed">{ g.Prompt }</pre>
+					</details>
+				}
+			</div>
+		}
+	</div>
+}
+
+// The minimum height leaves room for the copy button, so revealing it moves nothing.
+templ step(number, title, copyTarget, copyLabel string) {
+	<div class="border-b border-border last:border-b-0">
+		<div class="flex min-h-13 items-center justify-between gap-3 py-1 pl-4 pr-1">
+			<span class="min-w-0 text-sm">
+				<span class="label mr-2 text-muted">{ number }</span>
+				{ title }
+			</span>
+			@copyButton(copyTarget, copyLabel)
+		</div>
+		{ children... }
+	</div>
+}

@@ -1,0 +1,136 @@
+package auth
+
+import (
+	"github.com/Status-Labs/watchpost/internal/config"
+	"github.com/Status-Labs/watchpost/internal/web"
+)
+
+templ connectPage(cfg *config.Config, a *authorization) {
+	@connectLayout(cfg) {
+		<section class="flex flex-col gap-6 border border-border bg-surface p-6">
+			<header class="flex items-center gap-3">
+				@web.LogoMark("h-7 w-auto")
+				<h1 class="text-xl font-semibold tracking-tight">Connect to { cfg.SiteName }</h1>
+			</header>
+			<div class="flex flex-col gap-1">
+				// The client name comes from the app itself: shown as plain text, never trusted.
+				<p class="text-sm">
+					An app calling itself <span class="font-semibold break-words">“{ a.clientName }”</span> wants
+					to report your software and read its alerts.
+				</p>
+				<p class="font-mono text-xs text-muted break-all">It will return to { redirectHost(a.params["redirect_uri"]) }</p>
+			</div>
+			<ul class="flex flex-col gap-2 text-sm text-muted">
+				<li>This creates a new, private workspace. There's no account, email or name.</li>
+				<li>The app sends only package names and versions. Nothing about you or your machine.</li>
+				<li>Don't name stacks anything that can be traced back to you or your company.</li>
+				<li>Unused workspaces are deleted after 90 days.</li>
+			</ul>
+			<form method="post" action="/connect/approve" class="flex flex-col gap-3 sm:flex-row-reverse">
+				for _, p := range authorizeParams {
+					if value, ok := a.params[p.name]; ok {
+						<input type="hidden" name={ p.name } value={ value }/>
+					}
+				}
+				<button type="submit" name="decision" value="approve" class="label min-h-11 flex-1 bg-foreground px-5 text-background">
+					Create a private workspace
+				</button>
+				<button type="submit" name="decision" value="deny" class="label min-h-11 border border-border-strong px-5">
+					Cancel
+				</button>
+			</form>
+			<p class="text-xs text-muted">
+				Only continue if you just asked an AI app to connect to { cfg.SiteName }.
+				<a href="/docs#privacy" class="underline hover:text-foreground">How we handle your data</a>
+			</p>
+		</section>
+	}
+}
+
+templ connectProblem(cfg *config.Config, message string) {
+	@connectLayout(cfg) {
+		<section class="flex flex-col gap-3 border border-border bg-surface p-6">
+			<h1 class="text-xl font-semibold tracking-tight">Can't connect</h1>
+			<p class="text-sm text-muted">{ message }</p>
+			<a href="/docs#mcp" class="label min-h-11 content-center self-start underline">Setup instructions</a>
+		</section>
+	}
+}
+
+templ connectLayout(cfg *config.Config) {
+	@web.Layout(web.Page{Title: "Connect an app", NoIndex: true, Config: cfg}) {
+		<div class="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-12">
+			{ children... }
+		</div>
+	}
+}
+
+// keyPage is for MCP apps that can't sign in with OAuth. Most apps can: they
+// open /connect instead, and the token never passes through the user.
+templ keyPage(cfg *config.Config, mcpURL, key string) {
+	@web.Layout(web.Page{Title: "Get a key", NoIndex: true, Config: cfg}) {
+		<div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12">
+			<header class="flex flex-col gap-2">
+				<h1 class="text-3xl font-semibold tracking-tight">Get a key</h1>
+				<p class="text-sm text-muted">
+					Only for AI apps that can't sign in to MCP servers on their own. Most can: add
+					<code class="font-mono text-xs">{ mcpURL }</code> and approve in the browser instead.
+					<a href="/docs#mcp" class="underline hover:text-foreground">Setup guide</a>
+				</p>
+			</header>
+			<ul class="flex flex-col gap-2 text-sm text-muted">
+				<li>This creates a new, private { cfg.SiteName } workspace with no account, email or name.</li>
+				<li>Anyone with the key can see the workspace's stacks. There's no recovery if you lose it: make a new one.</li>
+				<li>Unused workspaces are deleted after 90 days.</li>
+			</ul>
+			if key == "" {
+				<form method="post" action="/key">
+					<button type="submit" class="label min-h-11 bg-foreground px-5 text-background">Create a workspace and key</button>
+				</form>
+			} else {
+				@newKey(mcpURL, key)
+			}
+		</div>
+	}
+}
+
+templ newKey(mcpURL, key string) {
+	<div class="flex flex-col gap-4">
+		<div class="flex flex-col gap-2 border-2 border-foreground p-4">
+			<p class="label">Your key. It's shown once.</p>
+			<div class="flex items-start justify-between gap-3">
+				<code id="key" class="min-w-0 flex-1 break-all font-mono text-sm">{ key }</code>
+				@copyButton("key")
+			</div>
+		</div>
+		<ol class="flex list-decimal flex-col gap-2 pl-5 text-sm">
+			<li>
+				Save it as an environment variable named <code class="font-mono text-xs">WATCHPOST_KEY</code>, for
+				example in your shell profile or password manager's CLI. Never paste it into an AI chat or commit it.
+			</li>
+			<li>Point your MCP config at it, at user level (not a file in your project):</li>
+		</ol>
+		<div class="flex items-start justify-between gap-3 border border-border bg-surface py-1 pl-4 pr-1">
+			<pre id="mcp-config" class="min-w-0 flex-1 overflow-x-auto py-2.5 font-mono text-xs">{ mcpConfig(mcpURL) }</pre>
+			@copyButton("mcp-config")
+		</div>
+	</div>
+}
+
+templ copyButton(target string) {
+	<button type="button" hidden data-copy-target={ target } class="label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background">Copy</button>
+}
+
+func mcpConfig(mcpURL string) string {
+	return `{
+  "mcpServers": {
+    "watchpost": {
+      "type": "http",
+      "url": "` + mcpURL + `",
+      "headers": {
+        "Authorization": "Bearer ${WATCHPOST_KEY}"
+      }
+    }
+  }
+}`
+}

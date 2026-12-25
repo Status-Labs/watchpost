@@ -1,0 +1,48 @@
+# Production on a single server: the app behind Caddy, with the database hosted
+# elsewhere. See docs/self-hosting.md.
+name: watchpost
+
+x-app: &app
+  image: ${WATCHPOST_IMAGE:-ghcr.io/status-labs/watchpost:latest}
+  build: ..
+  env_file: .env
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  migrate:
+    <<: *app
+    command: [migrate]
+    restart: "no"
+    healthcheck: { disable: true }
+
+  app:
+    <<: *app
+    # Only migrate gets the admin login.
+    environment: { DATABASE_URL_UNPOOLED: "" }
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  caddy:
+    image: ${CADDY_IMAGE:-ghcr.io/status-labs/watchpost-caddy:latest}
+    build: ./caddy
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to your domain in .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy-data:/data", "caddy-config:/config"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    depends_on: [app]
+
+volumes:
+  caddy-data:
+  caddy-config:

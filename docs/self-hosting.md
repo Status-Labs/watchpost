@@ -1,88 +1,100 @@
 # Self-hosting
 
-How to run the app on your own Vercel project and Neon database. This is also how we deploy the hosted instance. Read "Prerequisites", then follow "Setup" in order.
+Watchpost is one small container plus a Postgres database. This guide sets it up on a single server (VPS) with Docker Compose. The same image runs on any container platform; see "Cloud platforms".
 
-## Prerequisites
+## What runs
 
-### Accounts and access
+- **app**: the web app, MCP server and scheduled jobs, in one Go binary.
+- **migrate**: applies database migrations before each new version starts, then exits.
+- **caddy**: HTTPS certificates, compression and per-IP rate limits. It keeps no access logs.
+- **Postgres**: hosted separately. We use PlanetScale Postgres; any Postgres 15 or later works.
 
-| Need                                                                      | For steps |
-| ------------------------------------------------------------------------- | --------- |
-| Neon account and project, in the same region as the Vercel functions      | 1         |
-| Vercel account or team, with access to the GitHub repo                    | 2         |
-| Vercel Pro plan, for cron jobs that run more often than once a day        | 2         |
-| GitHub repo admin (Actions, secrets)                                      | 3         |
-| DNS control for the production domain                                     | 2         |
+## Set up a server
 
-### Tools
+You need a Linux server with [Docker Engine and the Compose plugin](https://docs.docker.com/engine/install/), ports 80 and 443 open, and a domain whose DNS points at it. Put the server in the same region as the database.
 
-- `mise install`: Node, pnpm and just (pinned in `mise.toml`).
-- `gh`, signed in.
-- Optional: `vercel` and `neonctl` CLIs.
+1. **Database.** Create a PlanetScale **Postgres** database (not MySQL), then two sets of credentials:
+   - The default `postgres` role, for migrations, with port 5432: `DATABASE_URL_UNPOOLED`.
+   - A new role with only `pg_read_all_data` and `pg_write_all_data`, for the app, with port 6432: `DATABASE_URL`. The app container never sees the admin login, so a break-in there can't change the schema.
 
-### Decisions
+   Usernames look like `name.abc123`. Percent-encode any special characters in the username or password, such as `|` as `%7C`.
+2. **Files.** Clone the repo on the server, then:
+   ```sh
+   cd watchpost/deploy
+   cp .env.example .env && chmod 600 .env   # then fill it in
+   ```
+3. **Start.**
+   ```sh
+   docker compose pull && docker compose up -d
+   ```
+   To build the images on the server instead, for example from a fork, run `docker compose up -d --build`.
+4. **Check.** `docker compose ps` shows `app` as healthy, and `docker compose logs app` shows `job done` for `sync-osv` and `sync-kev` within a minute or so. The first runs import the last 7 days of OSV data, 500 records per run.
 
-| Decision          | Suggested default                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| Region            | One region for everything; Neon and Vercel functions side by side.                  |
-| Environments      | `prod` only; it serves as dev until real users. Add `staging` before launch.        |
-| Vercel protection | All deployments, production included, until launch; then Standard (previews only).  |
+## Try a branch before merging
 
-### Secrets to generate
+Published images come only from `main`. To run any other checkout on a server, build it on your machine and send it over SSH:
 
-Set in Vercel env vars, never in the repo.
+```sh
+deploy/ship.sh user@server
+```
 
-- `CRON_SECRET`: `openssl rand -base64 32`.
+The server needs only Docker, and the user must be able to run it. The first run creates `~/watchpost/.env` there for you to fill in; run it again to deploy, and again after each change. Later, `docker compose pull && docker compose up -d` in `~/watchpost` switches to the published images.
 
-## Vercel
+## Settings
 
-- Node 24. Pushes to `main` deploy production; PRs get previews.
-- A domain can only be attached after a production deploy succeeds.
+| Var | Value |
+| --- | --- |
+| `SITE_ADDRESS` | The domain Caddy serves |
+| `SITE_URL` | The same site as a URL. Feeds, sitemaps and OAuth depend on it |
+| `DATABASE_URL` | Postgres connection for the app; a pooler is fine |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migrations. Defaults to `DATABASE_URL` |
+| `SITE_NAME`, `SOURCE_URL` | Optional: your name for the site, and your fork |
+| `SCHEDULER` | `off` stops the app running its own jobs |
+| `CRON_SECRET` | Turns on `/api/cron/*` for an outside scheduler. At least 32 characters |
 
-Env vars, set for Production and Preview. Preview uses a Neon `preview` branch and its own secrets, and leaves the URLs unset:
+## Upgrade
 
-| Var                       | Value                                                  |
-| ------------------------- | ------------------------------------------------------ |
-| `DATABASE_URL`            | Neon pooled string                                     |
-| `DATABASE_URL_UNPOOLED`   | Neon direct string, used only for migrations           |
-| `SITE_URL`                | Production URL; previews fall back to `VERCEL_URL`     |
-| `CRON_SECRET` (sensitive) | `openssl rand -base64 32`                              |
-| `SITE_NAME` (optional)    | Defaults to `Watchpost`                                |
-| `SOURCE_URL` (optional)   | Link to your fork's source code                        |
+```sh
+cd watchpost && git pull && cd deploy
+docker compose pull && docker compose up -d
+```
 
-## Setup
+Migrations run first, and Caddy holds requests for the few seconds the app takes to restart. To pin or roll back a version, set `WATCHPOST_IMAGE` in `.env` to a `sha-<commit>` tag. Rolling back doesn't undo migrations.
 
-### 1. Postgres
+## Scheduled jobs
 
-Create a Neon project. Apply migrations with the direct (unpooled) URL: `DATABASE_URL_UNPOOLED=<url> pnpm db:migrate`. For previews, create a `preview` branch of production. Neon may delete it after 30 days; reset it from production, or recreate it and update Preview's `DATABASE_URL`.
+| Job | When (UTC) |
+| --- | --- |
+| `sync-osv` | Every 15 minutes, at :02, :17, :32 and :47 |
+| `sync-kev` | Hourly, at :07 |
+| `cleanup` | Daily, at 04:10 |
 
-### 2. Vercel
+They run inside the app, which also catches up when it starts. A lease in the database keeps several instances from running the same job at once. To see the last sync: `select source, last_success_at, last_error from sync_state`.
 
-Create the Vercel project from the repo. Set the env vars above, deploy, then attach the domain.
+## Rate limits
 
-### 3. Check it works
-
-1. `/api/cron/sync-osv` returns 401 without `CRON_SECRET`.
-2. Within a few minutes, the cron logs show sync runs, and the home page lists recent CVEs. The first runs import the last 7 days of OSV data, 500 records per run.
-3. Within an hour, `/api/cron/sync-kev` loads CISA's Known Exploited Vulnerabilities catalog (about 2 MB). Later runs send `If-Modified-Since` and only download it when CISA publishes a change. Run it right away with `just sync-kev`.
-
-### 4. Rate limits (before going public)
-
-Some endpoints are open to anyone and write to the database: client registration, the approval form, and "Get a key". Browsers can't abuse them from other sites, but scripts can call them directly, so add per-IP rate limits in your host's firewall (Vercel: Firewall → Rate limiting). Suggested starting points:
+Set per IP in `deploy/caddy/Caddyfile`. Rebuild the caddy image after changing them.
 
 | Path | Method | Limit per IP |
 | --- | --- | --- |
-| `/oauth/register` | POST | 10 per hour |
-| `/connect/approve` | POST | 10 per hour |
+| `/oauth/register`, `/connect/approve` | POST | 10 per hour each |
 | `/key` | POST | 5 per hour |
-| `/oauth/token` | POST | 60 per hour |
-| `/api/mcp` | POST | 300 per hour |
-| `/vulns/*`, `/feed.xml`, `/api/vulns/*` | GET | 600 per hour |
+| `/oauth/token`, `/oauth/revoke` | POST | 60 per hour |
+| `/api/mcp`, `/api/check` | POST | 300 per hour |
+| Pages, feeds and JSON | GET | 240 per minute |
 
-A daily cleanup job (`/api/cron/cleanup`) deletes abandoned sign-ins, expired tokens and workspaces idle for 90 days, so leftovers from abuse don't pile up.
+If you put a CDN or load balancer in front of Caddy, set Caddy's `trusted_proxies`; otherwise every visitor shares the proxy's IP and its limits.
 
-## Upgrades
+## Backups
 
-1. Pull the new release.
-2. Run migrations on production before the new code serves traffic. Then reset the preview branch from production.
-3. Deploy the web app (push to `main`).
+PlanetScale takes backups itself; check the schedule and retention on your plan. Losing the vulnerability data is harmless, since the syncs rebuild it. Workspaces can't be rebuilt, but people can report a stack again in seconds.
+
+## Cloud platforms
+
+Any platform that runs containers works (Cloud Run, Fly.io, ECS, Azure Container Apps, Kubernetes):
+
+- Run `ghcr.io/status-labs/watchpost` with the settings above. It listens on `ADDR`, `:3000` by default; `/healthz` is the health check.
+- Run the same image with the argument `migrate` as a release step before each deploy.
+- The app keeps no local state, so you can run several instances.
+- If the platform stops idle instances, set `SCHEDULER=off` and have its scheduler call `GET /api/cron/<job>` with `Authorization: Bearer $CRON_SECRET`.
+- Replace Caddy with the platform's TLS and firewall, and recreate the rate limits above there. Without them, scripts can fill the database through the open sign-in endpoints.

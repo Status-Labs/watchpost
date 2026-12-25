@@ -23,10 +23,11 @@ There are no user accounts, passwords, or logins. Your data lives in an anonymou
 
 ## Stack
 
-- **Next.js (App Router) + TypeScript**
-- **Neon Postgres** + **Drizzle ORM**
-- **MCP server**: a Next.js route (`/api/mcp`) using `mcp-handler`
-- **Cron**: Vercel Cron for syncing and matching. Crons more often than daily need the Vercel Pro plan; Hobby only allows daily.
+- **Go**: `net/http` with server-rendered templ pages, htmx for live updates, Tailwind CSS. No npm packages.
+- **PlanetScale Postgres**, with pgx, sqlc and goose migrations
+- **MCP server**: `/api/mcp`, using the official Go SDK
+- **Jobs** run inside the server, with a database lease so several instances can share the schedule
+- **Hosting**: Docker Compose behind Caddy on a VPS to start; the same image runs on cloud container platforms later. (Moved from Next.js, Vercel and Neon in Dec 2026, before launch.)
 
 ## Data sources
 
@@ -43,7 +44,7 @@ We start with CVEs in code (open source packages, which OSV covers and which we 
 
 ## Categories
 
-Upstream data has no categories, so `src/lib/categories.ts` matches keywords against whole segments of package names (OSV) and vendor + product (KEV): databases, web frameworks and servers, infrastructure and DevOps, AI and ML, auth and crypto, operating systems, network and security devices, browsers, business and desktop apps. Rules apply at query time, so they can change without re-syncing. About three quarters of KEV entries match a category; the rest are a long tail of products.
+Upstream data has no categories, so `internal/catalog` matches keywords against whole segments of package names (OSV) and vendor + product (KEV): databases, web frameworks and servers, infrastructure and DevOps, AI and ML, auth and crypto, operating systems, network and security devices, browsers, business and desktop apps. Rules apply at query time, so they can change without re-syncing. About three quarters of KEV entries match a category; the rest are a long tail of products.
 
 ## Prompt tabs
 
@@ -171,7 +172,7 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Data minimization**
 - Store only ecosystem, name, and version. No personal info at all: no emails, names, or accounts.
-- We don't store IP addresses. Honest caveat: Vercel's own request logs see IPs, like any host. We keep log retention at the minimum, add no log drains, and do rate limiting in Vercel's firewall rather than in our database.
+- We don't store IP addresses. Caddy keeps no access logs, its error logs drop request details, and rate-limit counters live in memory only.
 - Feed items include CVE IDs and package names, not the full stack.
 
 **Caching**
@@ -184,17 +185,17 @@ This app stores a map of which software people run, and an assistant connected t
 
 **Abuse**
 - No webhooks: the server never sends requests to user-supplied URLs, which rules out SSRF.
-- Vercel firewall rate limits on `/vulns`, `/feed.xml`, `/api/*` and the approval flow.
+- Per-IP rate limits in Caddy on every page, `/api/*` and the approval flow (`deploy/caddy/Caddyfile`).
 - Alert if `sync_state.last_success_at` is more than 30 minutes old.
 
 **Platform**
 - Security headers: CSP, HSTS, `X-Content-Type-Options`, `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy`. The image optimizer is off.
-- Cron routes require a strong `CRON_SECRET` (weak or example values are refused in production). Secrets live only in Vercel env vars.
+- Cron routes are off unless a strong `CRON_SECRET` is set. Secrets live only in env vars.
 - Separate database roles: migrations use an owner role; the app uses a role that can't change the schema.
 
 **Our own dependencies**
 - Dogfood: report this app's own stack to itself and act on its alerts.
-- Committed lockfile, install scripts off, new releases must be 7 days old before install, Dependabot with a 7-day cooldown, `pnpm audit` in CI, actions and container images pinned by hash.
+- Dependencies pinned with checksums (`go.sum`), new releases must be 7 days old before we update, Dependabot with a 7-day cooldown, `govulncheck` in CI, actions and container images pinned by hash.
 - Run gitleaks before the first push, and a security review at the end of each phase. `/.well-known/security.txt` says how to report issues.
 
 ## Open source
@@ -212,7 +213,7 @@ Attackers can read the code too, so the security plan above matters even more.
 - Turn on secret scanning with push protection, Dependabot, and CodeQL.
 - Protect `main`: PRs only, passing checks, and at least one review.
 - CI must never expose secrets to fork PRs. Use `pull_request`, not `pull_request_target`, keep secrets out of PR workflows, and pin Actions to commit SHAs.
-- Deploys come from Vercel's Git integration on `main`, never from fork PRs.
+- Container images are built only from `main`, never from PRs, and the server pulls them.
 
 **Data source terms**
 - OSV data is CC BY 4.0, so credit OSV and link to each record's source.
@@ -222,19 +223,18 @@ Attackers can read the code too, so the security plan above matters even more.
 
 It's free and anonymous, so it has to stay cheap even if it gets popular, and degrade instead of running up a bill.
 
-**Rough monthly cost** (estimates, Oct 2026 pricing; check vercel.com/pricing and neon.com/pricing):
-- Launch: ~$20–25 (Vercel Pro seat with its included usage credit; Neon free plan or a few dollars).
-- Popular (~1M page views plus crawlers): ~$50–120.
+**Rough monthly cost:**
+- Launch: one small VPS plus the PlanetScale Postgres plan. Check current prices for both.
+- Popular (~1M page views plus crawlers): a bigger VPS, or a CDN in front.
 - OSV and GitHub (public repo) are free.
 
 **What keeps it cheap**
-- **Page caching (done):** CVE pages become static after their first visit and the CDN serves them (`s-maxage=900`); the JSON, markdown and RSS routes send the same CDN headers. Home and list queries go through the shared remote cache. In local tests, repeat visits ran zero database queries. The sync invalidates the `vulns` tag only when it writes new data. A bonus: cached pages return real 404s and 308 redirects.
-- **Sync every 15 minutes:** lets Neon scale to zero between runs while traffic is low.
-- **Spend caps (before launch):** a Vercel spend limit that pauses the project instead of billing more, and a max autoscaling size on Neon. If it outgrows the budget, it slows or pauses; it never surprises us with a bill.
-- **Rate limits (before launch):** Vercel firewall rules on `/vulns/*`, `/feed.xml`, `/api/*`, and the open sign-in endpoints (`/oauth/register`, `/connect/approve`, `/key`), which scripts can call directly. Suggested limits are in `docs/self-hosting.md`. Random CVE-shaped URLs each create a cached 404 page, so a flood of them costs cache writes; per-IP limits stop that.
+- **Caching (done):** public reads go through a small in-memory cache that each sync clears, and the JSON, markdown and RSS routes send CDN headers for when there's a CDN.
+- **Fixed costs:** a VPS has a flat price, so a traffic spike slows the site down instead of running up a bill.
+- **Rate limits (done):** in Caddy, on every page and on the open sign-in endpoints, which scripts can call directly. See `docs/self-hosting.md`.
 
 **Funding**
-- Apply to Vercel's open source program once the repo is public ($3,600 in credits over 12 months for selected projects; it runs in cohorts).
+- Look for open source hosting credits once the project has users.
 - GitHub Sponsors or Open Collective for donations.
 - Everything is self-hostable, so the project outlives our hosting if it has to.
 
@@ -250,12 +250,12 @@ A small open source CLI for people who want more privacy than the remote MCP ser
 
 ## Phases
 
-1. **MVP** ✅ (built, not yet deployed): public GitHub repo setup (MIT license, README, SECURITY.md, CONTRIBUTING.md, `.env.example`, CI, branch protection), Next.js scaffold, Neon + Drizzle schema, 15-minute OSV sync cron, public CVE pages and RSS, LLM-friendly output (`llms.txt`, markdown pages, sitemap, robots.txt).
+1. **MVP** ✅ (built, not yet deployed): public GitHub repo setup (MIT license, README, SECURITY.md, CONTRIBUTING.md, `.env.example`, CI, branch protection), Go app and Postgres schema, 15-minute OSV sync cron, public CVE pages and RSS, LLM-friendly output (`llms.txt`, markdown pages, sitemap, robots.txt).
 2. **Workspaces + MCP** ✅ (built, not yet deployed): OAuth 2.1 server (metadata, Dynamic Client Registration, `/connect` approval page, PKCE S256 only, refresh-token rotation with reuse detection, revocation), "Get a key" for apps without OAuth, `/api/mcp` with `report_stack`, `get_alerts`, `list_stacks`, `search_vulns`, `get_vuln`, `delete_stack` and `delete_workspace`, strict `report_stack` validation, and matching at report time through OSV's batch query API (same vulnerability under several IDs shown once). Changes from the original plan:
    - **No Client ID Metadata Documents.** The 2026-07-28 MCP spec prefers them over Dynamic Client Registration, but supporting them means fetching a URL the client chooses, which breaks our rule against requests to user-supplied URLs. We use Dynamic Client Registration, which MCP apps still support. Revisit if an important app drops it (it would need an SSRF-safe fetcher: https only, public IPs only, no redirects, size and time caps).
    - **Every MCP call needs a token,** including `search_vulns` and `get_vuln`. MCP apps only start sign-in after a 401, so optional auth would leave them never signing in. Public data stays available without a token through the JSON API and markdown pages.
    - **Matching happens when a stack is reported** (OSV's querybatch API, full history). Re-matching stored stacks when new advisories arrive is phase 3.
    - `dashboard_link` moves to phase 3 with the dashboard.
 3. **Matching + dashboard** (on hold): re-match stored stacks on each sync; one-time-code dashboard login and `dashboard_link`. Waits to see whether people want stored stacks, now that checks need no storage. (The daily cleanup job for idle workspaces, expired tokens and abandoned sign-ins shipped with phase 2, after its security review.)
-4. **Later**: NVD CVEs (see "Roadmap: more sources"), give missing CVE pages a real 404 and CVE IDs a real 308 redirect (pages stream, so today they return 200 with `noindex`; a check in `proxy.ts` would fix it), render advisory markdown safely, CVSS v4 scores, OS packages (OSV distro data), team workspaces (shared keys, still no personal info).
+4. **Later**: end-to-end tests (next), NVD CVEs (see "Data sources"), render advisory markdown safely, CVSS v4 scores, OS packages (OSV distro data), team workspaces (shared keys, still no personal info).
 5. **Optional CLI**: the privacy mode above.
