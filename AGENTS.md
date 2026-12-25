@@ -39,7 +39,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 - `internal/auth`: the OAuth server for MCP apps, tokens, `/connect` and `/key`.
 - `internal/mcpserver`: MCP tools. `/api/mcp` has no sign-in and stores nothing; `/api/mcp/workspace` is signed in and keeps stacks.
 - `internal/web`: pages, feeds, markdown and the JSON API.
-- `internal/assets`: styles, fonts and browser JavaScript. `static/js/lockfiles.js` parses lockfiles for `/check` in the browser, so dropped files never leave the visitor's machine.
+- `internal/assets`: styles, fonts and browser JavaScript. `static/js/lockfiles.js` parses lockfiles for `/check` in the browser, so dropped files never leave the visitor's machine. `static/js/theme.js` sets the light or dark theme before first paint.
 - `internal/text`: cleaning and escaping untrusted text.
 
 ## Rules that matter for every PR
@@ -69,7 +69,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 - Go tests are `*_test.go` next to the code; browser JavaScript tests are in `internal/assets/jstest/`.
 - End-to-end tests are planned. Until then, check SQL and sign-in changes by hand against local Postgres.
 
-**UI.** Pages work at phone width (390px) and on desktop, meet WCAG AA contrast, and work with a keyboard. They also work without JavaScript; htmx only makes them faster.
+**UI.** Pages work at phone width (390px) and on desktop, meet WCAG AA contrast, and work with a keyboard. They also work without JavaScript; htmx only makes them faster. Colors come from the tokens in `styles.css`, never raw values, so check both themes.
 
 ## Workflow
 

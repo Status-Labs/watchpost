@@ -128,7 +128,7 @@ func connectPage(cfg *config.Config, a *authorization) templ.Component {
 					}
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<button type=\"submit\" name=\"decision\" value=\"approve\" class=\"label min-h-11 flex-1 bg-foreground px-5 text-background\">Create a private workspace</button> <button type=\"submit\" name=\"decision\" value=\"deny\" class=\"label min-h-11 border border-border-strong px-5\">Cancel</button></form><p class=\"text-xs text-muted\">Only continue if you just asked an AI app to connect to ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<button type=\"submit\" name=\"decision\" value=\"approve\" class=\"btn-primary sm:flex-1\">Create a private workspace</button> <button type=\"submit\" name=\"decision\" value=\"deny\" class=\"btn-secondary\">Cancel</button></form><p class=\"text-xs text-muted\">Only continue if you just asked an AI app to connect to ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -141,7 +141,7 @@ func connectPage(cfg *config.Config, a *authorization) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, ". <a href=\"/docs#privacy\" class=\"underline hover:text-foreground\">How we handle your data</a></p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, ". <a href=\"/docs#privacy\" class=\"link\">How we handle your data</a></p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -197,7 +197,7 @@ func connectProblem(cfg *config.Config, message string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</p><a href=\"/docs#mcp\" class=\"label min-h-11 content-center self-start underline\">Setup instructions</a></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</p><a href=\"/docs#mcp\" class=\"label min-h-11 content-center self-start link\">Setup instructions</a></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -307,7 +307,7 @@ func keyPage(cfg *config.Config, mcpURL, key string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</code> and approve in the browser instead. <a href=\"/docs#mcp\" class=\"underline hover:text-foreground\">Setup guide</a></p></header><ul class=\"flex flex-col gap-2 text-sm text-muted\"><li>This creates a new, private ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</code> and approve in the browser instead. <a href=\"/docs#mcp\" class=\"link\">Setup guide</a></p></header><ul class=\"flex flex-col gap-2 text-sm text-muted\"><li>This creates a new, private ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -325,7 +325,7 @@ func keyPage(cfg *config.Config, mcpURL, key string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if key == "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<form method=\"post\" action=\"/key\"><button type=\"submit\" class=\"label min-h-11 bg-foreground px-5 text-background\">Create a workspace and key</button></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<form method=\"post\" action=\"/key\"><button type=\"submit\" class=\"btn-primary\">Create a workspace and key</button></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -446,7 +446,7 @@ func copyButton(target string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "\" class=\"label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background\">Copy</button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "\" class=\"btn-secondary\">Copy</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

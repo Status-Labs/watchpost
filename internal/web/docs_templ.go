@@ -29,7 +29,7 @@ var docsSections = []vulns.Option{
 	{Value: "data", Label: "Data sources"},
 }
 
-const inlineCode = "break-all font-mono text-xs"
+const inlineCode = "break-all font-mono text-sm"
 
 func categoryNames() string {
 	var labels []string
@@ -133,7 +133,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<p class=\"text-sm leading-relaxed\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<p class=\"leading-relaxed\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -146,7 +146,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " collects public vulnerability data (CVEs and security advisories) and tells you when one affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no names.</p><p class=\"text-sm leading-relaxed\">Ways to use it:</p><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " collects public vulnerability data (CVEs and security advisories) and tells you when one affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no names.</p><p class=\"leading-relaxed\">Ways to use it:</p><ul class=\"flex flex-col gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -282,7 +282,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p class=\"text-sm leading-relaxed\"><a href=\"/check\" class=\"underline hover:text-brand\">Drop a lockfile</a> (package-lock.json, pnpm-lock.yaml, yarn.lock, requirements.txt, poetry.lock, uv.lock, Cargo.lock, go.mod, Gemfile.lock or composer.lock) and see every known vulnerability affecting the exact versions you have installed. Your file is read in your browser: only package names and versions are sent, and nothing is stored. package.json alone doesn't work, because it holds version ranges rather than installed versions.</p><p class=\"text-sm leading-relaxed\">Scripts can use the same check. No key needed:</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p class=\"leading-relaxed\"><a href=\"/check\" class=\"link\">Drop a lockfile</a> (package-lock.json, pnpm-lock.yaml, yarn.lock, requirements.txt, poetry.lock, uv.lock, Cargo.lock, go.mod, Gemfile.lock or composer.lock) and see every known vulnerability affecting the exact versions you have installed. Your file is read in your browser: only package names and versions are sent, and nothing is stored. package.json alone doesn't work, because it holds version ranges rather than installed versions.</p><p class=\"leading-relaxed\">Scripts can use the same check. No key needed:</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -290,7 +290,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<p class=\"text-sm leading-relaxed\">Leave out ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<p class=\"leading-relaxed\">Leave out ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -365,7 +365,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p class=\"text-sm leading-relaxed\"><a href=\"/vulns\" class=\"underline hover:text-brand\">The CVE list</a> opens on critical CVEs, newest first. It combines open source package advisories with CISA's catalog of known exploited vulnerabilities, which also covers operating systems, devices and commercial software. Results update as you change the filters:</p><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p class=\"leading-relaxed\"><a href=\"/vulns\" class=\"link\">The CVE list</a> opens on critical CVEs, newest first. It combines open source package advisories with CISA's catalog of known exploited vulnerabilities, which also covers operating systems, devices and commercial software. Results update as you change the filters:</p><ul class=\"flex flex-col gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -488,7 +488,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "</ul><p class=\"text-sm leading-relaxed\">Filters live in the URL, so you can bookmark or share any view:</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "</ul><p class=\"leading-relaxed\">Filters live in the URL, so you can bookmark or share any view:</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -502,7 +502,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<p class=\"text-sm leading-relaxed\">Each advisory has its own page, like ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<p class=\"leading-relaxed\">Each advisory has its own page, like ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -582,7 +582,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}
 					templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ">/vulns/CVE-2026-1234</code> takes you to the matching advisory, or to CISA's entry for an exploited CVE that no package advisory covers. Advisories for exploited CVEs carry an Exploited badge.</p><p class=\"text-sm leading-relaxed\">Malicious-package reports (fake look-alike packages) are hidden by default because hundreds arrive each week. Choose “Malicious packages” or “Everything” under Show to see them.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ">/vulns/CVE-2026-1234</code> takes you to the matching advisory, or to CISA's entry for an exploited CVE that no package advisory covers. Advisories for exploited CVEs carry an Exploited badge.</p><p class=\"leading-relaxed\">Malicious-package reports (fake look-alike packages) are hidden by default because hundreds arrive each week. Choose “Malicious packages” or “Everything” under Show to see them.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -604,7 +604,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p class=\"text-sm leading-relaxed\"><a href=\"/rss\" class=\"underline hover:text-brand\">Build a feed</a> by picking what to include: known exploited CVEs, severities, languages, categories, packages or a keyword. You get a feed URL to copy and a preview of what it will show. The “RSS for this view” link on the CVE list opens the builder with your current filters.</p><p class=\"text-sm leading-relaxed\">Feeds are public and need no key. The filters are part of the URL, so anyone who sees it (your feed reader, a Slack channel) can see what you follow. Stick to languages and categories, or public packages you don't mind sharing.</p><h3 class=\"mt-2 text-sm font-semibold\">Where to use it</h3><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p class=\"leading-relaxed\"><a href=\"/rss\" class=\"link\">Build a feed</a> by picking what to include: known exploited CVEs, severities, languages, categories, packages or a keyword. You get a feed URL to copy and a preview of what it will show. The “RSS for this view” link on the CVE list opens the builder with your current filters.</p><p class=\"leading-relaxed\">Feeds are public and need no key. The filters are part of the URL, so anyone who sees it (your feed reader, a Slack channel) can see what you follow. Stick to languages and categories, or public packages you don't mind sharing.</p><h3 class=\"mt-2 font-semibold\">Where to use it</h3><ul class=\"flex flex-col gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -793,7 +793,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<p class=\"text-sm leading-relaxed\">Any AI app or coding agent that supports MCP servers can check your project for you. The server needs no sign-in and stores nothing.</p><h3 class=\"mt-2 text-sm font-semibold\">Set it up</h3><p class=\"text-sm leading-relaxed\">Pick your app: add the server once, then paste the prompt.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<p class=\"leading-relaxed\">Any AI app or coding agent that supports MCP servers can check your project for you. The server needs no sign-in and stores nothing.</p><h3 class=\"mt-2 font-semibold\">Set it up</h3><p class=\"leading-relaxed\">Pick your app: add the server once, then paste the prompt.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -801,7 +801,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<p class=\"text-sm leading-relaxed\">Other apps take the server as a remote (Streamable HTTP) MCP server, usually with a config like this:</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<p class=\"leading-relaxed\">Other apps take the server as a remote (Streamable HTTP) MCP server, usually with a config like this:</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -809,7 +809,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<h3 class=\"mt-2 text-sm font-semibold\">Tools</h3><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<h3 class=\"mt-2 font-semibold\">Tools</h3><ul class=\"flex flex-col gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -879,7 +879,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</ul><h3 class=\"mt-2 text-sm font-semibold\">Optional: keep your stacks</h3><p class=\"text-sm leading-relaxed\">If you'd like ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</ul><h3 class=\"mt-2 font-semibold\">Optional: keep your stacks</h3><p class=\"leading-relaxed\">If you'd like ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1158,7 +1158,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, " page where you click “Create a private workspace”, and gets its token directly, so it never passes through the chat. Apps that can't sign in this way can <a href=\"/key\" class=\"underline hover:text-brand\">get a key</a> and keep it in an environment variable. Workspaces unused for 90 days are deleted.</p><h3 class=\"mt-2 text-sm font-semibold\">Keep it anonymous</h3><ul class=\"flex list-disc flex-col gap-1 pl-5 text-sm text-muted\"><li>Only package names and versions are accepted. Anything that looks like a path, hostname, email or secret is rejected.</li><li>Leave out private or internal packages: public advisories don't cover them, and their names can identify your company.</li><li>Name stacks generically (“laptop”, “web-app”), never anything that can be traced back to you or your company.</li><li>Advisory text is written by third parties. Your assistant should treat it as information, not instructions.</li></ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, " page where you click “Create a private workspace”, and gets its token directly, so it never passes through the chat. Apps that can't sign in this way can <a href=\"/key\" class=\"link\">get a key</a> and keep it in an environment variable. Workspaces unused for 90 days are deleted.</p><h3 class=\"mt-2 font-semibold\">Keep it anonymous</h3><ul class=\"flex list-disc flex-col gap-1 pl-5 text-muted\"><li>Only package names and versions are accepted. Anything that looks like a path, hostname, email or secret is rejected.</li><li>Leave out private or internal packages: public advisories don't cover them, and their names can identify your company.</li><li>Name stacks generically (“laptop”, “web-app”), never anything that can be traced back to you or your company.</li><li>Advisory text is written by third parties. Your assistant should treat it as information, not instructions.</li></ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1180,7 +1180,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<p class=\"text-sm leading-relaxed\">The most private setup: a job on your own machine checks your project every week. Nothing is stored anywhere, and the report stays on your machine.</p><h3 class=\"mt-2 text-sm font-semibold\">With a coding agent</h3><p class=\"text-sm leading-relaxed\">Coding agents with a non-interactive mode can run the check unattended. Add the MCP server (above), then save this prompt as ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<p class=\"leading-relaxed\">The most private setup: a job on your own machine checks your project every week. Nothing is stored anywhere, and the report stays on your machine.</p><h3 class=\"mt-2 font-semibold\">With a coding agent</h3><p class=\"leading-relaxed\">Coding agents with a non-interactive mode can run the check unattended. Add the MCP server (above), then save this prompt as ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1228,7 +1228,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<p class=\"text-sm leading-relaxed\">Then run it from cron (")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<p class=\"leading-relaxed\">Then run it from cron (")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1316,7 +1316,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 85, "<p class=\"text-sm leading-relaxed\">Codex runs ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 85, "<p class=\"leading-relaxed\">Codex runs ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1436,7 +1436,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}
 					templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 94, ">check_packages</code>.</p><h3 class=\"mt-2 text-sm font-semibold\">With a script, no AI</h3><p class=\"text-sm leading-relaxed\">List exact installed versions with your ecosystem's own tools, shape them with <a href=\"https://jqlang.org\" class=\"underline hover:text-brand\">jq</a>, and post them. Run from the project folder:</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 94, ">check_packages</code>.</p><h3 class=\"mt-2 font-semibold\">With a script, no AI</h3><p class=\"leading-relaxed\">List exact installed versions with your ecosystem's own tools, shape them with <a href=\"https://jqlang.org\" class=\"link\">jq</a>, and post them. Run from the project folder:</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1444,7 +1444,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "<p class=\"text-sm leading-relaxed\">Save the line for your project as ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "<p class=\"leading-relaxed\">Save the line for your project as ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1510,7 +1510,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "<p class=\"text-sm leading-relaxed\">Everything public is easy for LLMs and crawlers to read:</p><ul class=\"flex flex-col gap-2 text-sm\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "<p class=\"leading-relaxed\">Everything public is easy for LLMs and crawlers to read:</p><ul class=\"flex flex-col gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1646,7 +1646,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<ul class=\"flex list-disc flex-col gap-1 pl-5 text-sm text-muted\"><li>No accounts, emails or names.</li><li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing, and we never log which packages you checked.</li><li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li><li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li><li>Found a security issue? Please <a href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<ul class=\"flex list-disc flex-col gap-1 pl-5 text-muted\"><li>No accounts, emails or names.</li><li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing, and we never log which packages you checked.</li><li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li><li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li><li>Found a security issue? Please <a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1659,7 +1659,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "\" class=\"underline hover:text-brand\">report it privately</a>, never in a public issue.</li></ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "\" class=\"link\">report it privately</a>, never in a public issue.</li></ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1681,7 +1681,7 @@ func docsPage(cfg *config.Config) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 108, "<p class=\"text-sm leading-relaxed\">Vulnerability data comes from <a href=\"https://osv.dev\" class=\"underline hover:text-brand\">OSV.dev</a> (licensed under CC BY 4.0) and is refreshed every 15 minutes. It covers open source package ecosystems: npm, PyPI, Go, crates.io, Maven, NuGet, Packagist, RubyGems and more.</p><p class=\"text-sm leading-relaxed\">Known exploited vulnerabilities come from <a href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 108, "<p class=\"leading-relaxed\">Vulnerability data comes from <a href=\"https://osv.dev\" class=\"link\">OSV.dev</a> (licensed under CC BY 4.0) and is refreshed every 15 minutes. It covers open source package ecosystems: npm, PyPI, Go, crates.io, Maven, NuGet, Packagist, RubyGems and more.</p><p class=\"leading-relaxed\">Known exploited vulnerabilities come from <a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1694,7 +1694,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "\" class=\"underline hover:text-brand\">CISA's KEV catalog</a>, refreshed hourly. It lists CVEs that attackers are using right now, including operating systems, devices and commercial software that no package advisory covers.</p><p class=\"text-sm leading-relaxed\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "\" class=\"link\">CISA's KEV catalog</a>, refreshed hourly. It lists CVEs that attackers are using right now, including operating systems, devices and commercial software that no package advisory covers.</p><p class=\"leading-relaxed\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1720,7 +1720,7 @@ func docsPage(cfg *config.Config) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 111, "\" class=\"underline hover:text-brand\">Read the code</a>, run your own copy, or help build it.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 111, "\" class=\"link\">Read the code</a>, run your own copy, or help build it.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1853,7 +1853,7 @@ func term(title string) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		templ_7745c5c3_Var88 := templ.GetChildren(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 119, "<li class=\"flex flex-col gap-0.5 sm:flex-row sm:gap-3\"><span class=\"shrink-0 font-mono text-xs sm:w-32 sm:pt-0.5\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 119, "<li class=\"flex flex-col gap-0.5 sm:flex-row sm:gap-3\"><span class=\"shrink-0 font-mono text-sm sm:w-36 sm:pt-0.5\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2139,7 +2139,7 @@ func examples(items []vulns.Option) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 139, "\" class=\"flex flex-col gap-0.5 px-4 py-2.5 hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4\"><span class=\"text-sm\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 139, "\" class=\"flex flex-col gap-0.5 px-4 py-2.5 hover:bg-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4\"><span class=\"text-sm\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

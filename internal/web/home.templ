@@ -25,7 +25,7 @@ templ homePage(cfg *config.Config, o *vulns.Overview) {
 					<h2 class="text-xl font-semibold tracking-tight">Open source, MIT licensed.</h2>
 					<p class="mt-1 text-sm text-muted">Read the code, run your own copy, or help build it.</p>
 				</div>
-				<a href={ templ.URL(cfg.SourceURL) } class="label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black">View on GitHub</a>
+				<a href={ templ.URL(cfg.SourceURL) } class="btn-pill bg-brand text-brand-foreground">View on GitHub</a>
 			</section>
 		</div>
 	}
@@ -49,7 +49,7 @@ templ severityCounts(counts map[string]int64) {
 	<ul class="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4 lg:grid-cols-7">
 		for _, level := range vulns.Severities {
 			<li>
-				<a href={ templ.SafeURL("/vulns?severity=" + level) } class={ tile, "hover:bg-background" }>
+				<a href={ templ.SafeURL("/vulns?severity=" + level) } class={ tile, "hover:bg-subtle" }>
 					@severityBadge(level)
 					@tileCount(counts[level])
 				</a>
@@ -62,7 +62,7 @@ templ severityCounts(counts map[string]int64) {
 			</div>
 		</li>
 		<li>
-			<a href="/vulns?type=exploited" class={ tile, "hover:bg-background" }>
+			<a href="/vulns?type=exploited" class={ tile, "hover:bg-subtle" }>
 				<span class="label inline-flex items-center gap-1.5">
 					<span aria-hidden="true">▲</span>
 					Exploited
@@ -70,8 +70,8 @@ templ severityCounts(counts map[string]int64) {
 				@tileCount(counts["exploited"])
 			</a>
 		</li>
-		<li>
-			<a href="/vulns?type=malware" class={ tile, "hover:bg-background" }>
+		<li class="col-span-2 lg:col-span-1">
+			<a href="/vulns?type=malware" class={ tile, "hover:bg-subtle" }>
 				<span class="label inline-flex items-center gap-1.5 text-muted">
 					<span class="size-2 border border-foreground" aria-hidden="true"></span>
 					Malicious pkgs
@@ -95,8 +95,8 @@ templ hero(cfg *config.Config) {
 		</h1>
 		<p class="label text-muted">Public vulnerability data. Private checks. Nothing stored. No sign-up.</p>
 		<div class="flex flex-wrap gap-3">
-			<a href="/check" class="label inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-black">Check your dependencies</a>
-			<a href="/vulns" class="label inline-flex min-h-11 items-center rounded-full bg-muted px-5 text-background">Browse CVEs</a>
+			<a href="/check" class="btn-pill bg-brand text-brand-foreground">Check your dependencies</a>
+			<a href="/vulns" class="btn-pill bg-subtle">Browse CVEs</a>
 		</div>
 		<div class="w-full max-w-2xl">
 			<h2 class="label mb-2 text-muted">Set up your AI assistant</h2>
@@ -115,11 +115,11 @@ templ howItWorks() {
 			@howStep("Check your stack", "Drop a lockfile here, or let your AI assistant check over MCP. Package names and versions only, and nothing is stored.", "bg-foreground text-background") {
 				<span class="block size-7 rounded-full bg-brand"></span>
 			}
-			@howStep("We watch OSV and CISA", "New advisories for npm, PyPI, Go, crates.io, Maven and more every 15 minutes, plus CISA's list of CVEs attackers are exploiting.", "bg-brand text-black") {
-				<span class="block size-7 bg-black"></span>
+			@howStep("We watch OSV and CISA", "New advisories for npm, PyPI, Go, crates.io, Maven and more every 15 minutes, plus CISA's list of CVEs attackers are exploiting.", "bg-brand text-brand-foreground") {
+				<span class="block size-7 bg-brand-foreground"></span>
 			}
-			@howStep("Run it on a schedule", "A cron job or coding agent on your machine checks every week and reports what affects you, with the versions that fix it.", "bg-muted text-background") {
-				<span class="block size-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-background"></span>
+			@howStep("Run it on a schedule", "A cron job or coding agent on your machine checks every week and reports what affects you, with the versions that fix it.", "bg-subtle") {
+				<span class="block size-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-foreground"></span>
 			}
 		</ol>
 	</section>

@@ -32,16 +32,16 @@ templ connectPage(cfg *config.Config, a *authorization) {
 						<input type="hidden" name={ p.name } value={ value }/>
 					}
 				}
-				<button type="submit" name="decision" value="approve" class="label min-h-11 flex-1 bg-foreground px-5 text-background">
+				<button type="submit" name="decision" value="approve" class="btn-primary sm:flex-1">
 					Create a private workspace
 				</button>
-				<button type="submit" name="decision" value="deny" class="label min-h-11 border border-border-strong px-5">
+				<button type="submit" name="decision" value="deny" class="btn-secondary">
 					Cancel
 				</button>
 			</form>
 			<p class="text-xs text-muted">
 				Only continue if you just asked an AI app to connect to { cfg.SiteName }.
-				<a href="/docs#privacy" class="underline hover:text-foreground">How we handle your data</a>
+				<a href="/docs#privacy" class="link">How we handle your data</a>
 			</p>
 		</section>
 	}
@@ -52,7 +52,7 @@ templ connectProblem(cfg *config.Config, message string) {
 		<section class="flex flex-col gap-3 border border-border bg-surface p-6">
 			<h1 class="text-xl font-semibold tracking-tight">Can't connect</h1>
 			<p class="text-sm text-muted">{ message }</p>
-			<a href="/docs#mcp" class="label min-h-11 content-center self-start underline">Setup instructions</a>
+			<a href="/docs#mcp" class="label min-h-11 content-center self-start link">Setup instructions</a>
 		</section>
 	}
 }
@@ -75,7 +75,7 @@ templ keyPage(cfg *config.Config, mcpURL, key string) {
 				<p class="text-sm text-muted">
 					Only for AI apps that can't sign in to MCP servers on their own. Most can: add
 					<code class="font-mono text-xs">{ mcpURL }</code> and approve in the browser instead.
-					<a href="/docs#mcp" class="underline hover:text-foreground">Setup guide</a>
+					<a href="/docs#mcp" class="link">Setup guide</a>
 				</p>
 			</header>
 			<ul class="flex flex-col gap-2 text-sm text-muted">
@@ -85,7 +85,7 @@ templ keyPage(cfg *config.Config, mcpURL, key string) {
 			</ul>
 			if key == "" {
 				<form method="post" action="/key">
-					<button type="submit" class="label min-h-11 bg-foreground px-5 text-background">Create a workspace and key</button>
+					<button type="submit" class="btn-primary">Create a workspace and key</button>
 				</form>
 			} else {
 				@newKey(mcpURL, key)
@@ -118,7 +118,7 @@ templ newKey(mcpURL, key string) {
 }
 
 templ copyButton(target string) {
-	<button type="button" hidden data-copy-target={ target } class="label min-h-11 shrink-0 border border-foreground px-4 hover:bg-foreground hover:text-background">Copy</button>
+	<button type="button" hidden data-copy-target={ target } class="btn-secondary">Copy</button>
 }
 
 func mcpConfig(mcpURL string) string {

@@ -24,13 +24,12 @@ func rangeText(a vulns.Affected) string {
 func osvURL(id string) string { return "https://osv.dev/vulnerability/" + url.PathEscape(id) }
 
 templ backLink() {
-	<a href="/vulns" class="label min-h-11 content-center text-muted hover:text-foreground">← All vulnerabilities</a>
+	<a href="/vulns" class="label inline-block min-h-11 content-center text-muted hover:text-foreground">← All vulnerabilities</a>
 }
 
 const (
-	outlineLink = "label min-h-11 content-center border border-foreground px-4"
-	quietLink   = "label min-h-11 content-center text-muted hover:text-foreground"
-	textBlock   = "whitespace-pre-wrap break-words border border-border bg-surface p-4 text-sm leading-relaxed"
+	quietLink = "label min-h-11 content-center text-muted hover:text-foreground"
+	textBlock = "whitespace-pre-wrap break-words border border-border bg-surface p-4 text-sm leading-relaxed"
 )
 
 // Upstream text is untrusted: rendered as plain text, never as HTML.
@@ -103,7 +102,7 @@ templ vulnPage(cfg *config.Config, v *vulns.Detail) {
 					</section>
 				}
 				<footer class="flex flex-wrap gap-4">
-					<a href={ templ.URL(osvURL(v.ID)) } class={ outlineLink }>View on OSV.dev</a>
+					<a href={ templ.URL(osvURL(v.ID)) } class="btn-secondary">View on OSV.dev</a>
 					@formatLinks(v.ID)
 				</footer>
 			</article>
@@ -133,7 +132,7 @@ templ aliasPage(cfg *config.Config, alias string, ids []string) {
 				<ul class="divide-y divide-border border border-border bg-surface">
 					for _, id := range ids {
 						<li>
-							<a href={ templ.SafeURL(config.VulnPath(id)) } class="block break-all px-4 py-3 font-mono text-sm hover:bg-background">{ id }</a>
+							<a href={ templ.SafeURL(config.VulnPath(id)) } class="block break-all px-4 py-3 font-mono text-sm hover:bg-subtle">{ id }</a>
 						</li>
 					}
 				</ul>
@@ -202,7 +201,7 @@ templ kevPage(cfg *config.Config, e *db.Kev) {
 					<p class={ textBlock }>{ e.RequiredAction }</p>
 				</section>
 				<footer class="flex flex-wrap gap-4">
-					<a href={ templ.SafeURL(config.KEVCatalogURL) } class={ outlineLink }>CISA KEV catalog</a>
+					<a href={ templ.SafeURL(config.KEVCatalogURL) } class="btn-secondary">CISA KEV catalog</a>
 					<a href={ templ.URL("https://nvd.nist.gov/vuln/detail/" + url.PathEscape(e.CveID)) } class={ quietLink }>NVD</a>
 					@formatLinks(e.CveID)
 				</footer>
@@ -220,7 +219,7 @@ templ notFoundPage(cfg *config.Config) {
 			<h1 class="text-3xl font-semibold tracking-tight">Page not found</h1>
 			<p class="text-sm text-muted">There's no page or advisory at this address. New advisories can take 15 minutes to show up here.</p>
 			<div class="flex flex-wrap gap-4">
-				<a href="/vulns" class={ outlineLink }>Browse CVEs</a>
+				<a href="/vulns" class="btn-secondary">Browse CVEs</a>
 				<a href="/" class={ quietLink }>Home</a>
 			</div>
 		</div>

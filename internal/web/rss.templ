@@ -98,7 +98,7 @@ templ feedURLInput(b feedBuilder, oob bool) {
 		value={ b.feedURL }
 		aria-labelledby="feed-url-heading"
 		data-select-on-focus
-		class="min-h-11 min-w-0 flex-1 border border-border-strong bg-background px-3 font-mono text-xs"
+		class="field min-w-0 flex-1 font-mono text-xs md:text-xs"
 		{ oobSwap(oob)... }
 	/>
 }
@@ -152,7 +152,7 @@ templ feedForm(f vulns.Filter) {
 				name="package"
 				value={ strings.Join(f.Packages, ", ") }
 				placeholder="Exact names, like lodash, django"
-				class="min-h-11 border border-border-strong bg-surface px-3 font-mono text-sm"
+				class="field font-mono"
 				{ live("/rss", true)... }
 			/>
 			<span class="text-xs text-muted">Up to { strconv.Itoa(vulns.MaxPackages) }, separated by commas.</span>
@@ -165,12 +165,12 @@ templ feedForm(f vulns.Filter) {
 				value={ f.Query }
 				placeholder="Like log4j or wordpress"
 				maxlength={ strconv.Itoa(vulns.MaxQueryLength) }
-				class="min-h-11 border border-border-strong bg-surface px-3 font-mono text-sm"
+				class="field font-mono"
 				{ live("/rss", true)... }
 			/>
 		</label>
 		<noscript>
-			<button type="submit" class="label min-h-11 bg-foreground px-5 text-background">Update</button>
+			<button type="submit" class="btn-primary">Update</button>
 		</noscript>
 	}
 }
@@ -189,7 +189,7 @@ templ group(legend, hint string, columns bool) {
 
 templ choice(kind, name string, o vulns.Option, checked bool) {
 	<label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:min-h-9">
-		<input type={ kind } name={ name } value={ o.Value } checked?={ checked } class="size-4 accent-[var(--brand)]" { live("/rss", false)... }/>
+		<input type={ kind } name={ name } value={ o.Value } checked?={ checked } class="size-4 accent-brand" { live("/rss", false)... }/>
 		{ o.Label }
 	</label>
 }
