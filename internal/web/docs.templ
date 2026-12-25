@@ -57,7 +57,7 @@ templ docsPage(cfg *config.Config) {
 					<p class="text-sm leading-relaxed">
 						{ cfg.SiteName } collects public vulnerability data (CVEs and security advisories) and tells you when one
 						affects the software you run. It's free, open source, and anonymous: no sign-up, no email, no
-						personal information.
+						names.
 					</p>
 					<p class="text-sm leading-relaxed">Ways to use it:</p>
 					<ul class="flex flex-col gap-2 text-sm">
@@ -263,8 +263,8 @@ templ docsPage(cfg *config.Config) {
 				}
 				@docsSection("privacy", "Privacy and security") {
 					<ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
-						<li>No accounts, emails or names. We don't store IP addresses. Our host's request logs see them briefly, like any website's.</li>
-						<li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing and log nothing.</li>
+						<li>No accounts, emails or names. Our server logs keep IP addresses for up to 7 days, to deal with abuse. We never link them to a workspace.</li>
+						<li>Checks (the drop-in form, the check API and the MCP server's check_packages) store nothing, and we never log which packages you checked.</li>
 						<li>To answer a check, our server asks OSV.dev which known vulnerabilities affect each package version. OSV sees package names and versions from our servers, never anything that identifies you.</li>
 						<li>If you choose to keep stacks in a workspace, we store only ecosystem, package name and version. Tokens are stored as hashes. Workspaces nobody uses for 90 days are deleted, and you can delete yours any time.</li>
 						<li>
