@@ -32,6 +32,7 @@ const (
 	warningText  = "Watchpost agent: the last 3 checks had errors, so new issues may be missing. Its log says why."
 	recoverText  = "Watchpost agent: checks are working again."
 	testText     = "Watchpost agent: this is a test. Alerts will appear here."
+	noneOpenText = "Watchpost: no known issues right now."
 	allClearText = "Watchpost agent is running. No known issues right now."
 )
 

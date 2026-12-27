@@ -30,7 +30,7 @@ Self-hosting and deploys: `docs/self-hosting.md`.
 ## Layout
 
 - `cmd/watchpost`: the binary: `serve`, `migrate` and `healthcheck`.
-- `cmd/watchpost-agent`, `internal/agent`: a separate program people run on their own servers. It checks installed packages through `/api/check` and posts to Meown, Slack or a webhook. Standard library and `internal/text` only: no database code or new dependencies.
+- `cmd/watchpost-agent`, `internal/agent`: a separate program people run on their own servers. It checks installed packages through `/api/check` and posts to Meown, Slack or a webhook. An optional AI mode explains them; it must never decide what gets posted. Standard library and `internal/text` only: no database code or new dependencies.
 - `internal/server`: wires everything together; security headers.
 - `internal/db`: migrations, sqlc queries and the connection pool. The app connects through a transaction pooler, so never rely on session state: no session advisory locks, temp tables or `SET`.
 - `internal/osv`, `internal/kev`: the OSV and CISA KEV syncs.

@@ -16,6 +16,9 @@ type state struct {
 	Failures     int                   `json:"failures"`
 	FailingSince int64                 `json:"failing_since"`
 	Destinations map[string]*destState `json:"destinations"`
+	// Messages the AI wrote, by message ID, until the run after they're posted.
+	// A chat that's down doesn't make the AI write them again.
+	Written map[string]string `json:"written,omitempty"`
 }
 
 type destState struct {
@@ -25,6 +28,8 @@ type destState struct {
 	// Watched names whose existing CVEs were recorded, so only new ones post.
 	Names  map[string]bool `json:"names"`
 	Warned bool            `json:"warned"`
+	// When the last weekly summary was posted, or was turned on (Unix seconds).
+	Weekly int64 `json:"weekly,omitempty"`
 }
 
 func (s *state) dest(name string) *destState {
@@ -52,6 +57,9 @@ func loadState(path string) (*state, error) {
 		if err := json.Unmarshal(raw, s); err != nil {
 			return nil, fmt.Errorf("%s is damaged; delete it to start over: %w", path, err)
 		}
+	}
+	if s.Written == nil {
+		s.Written = map[string]string{}
 	}
 	if s.Destinations == nil {
 		s.Destinations = map[string]*destState{}

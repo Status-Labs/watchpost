@@ -2,6 +2,8 @@
 
 `watchpost-agent` runs on your server, checks what's installed against Watchpost, and posts new issues to Meown, Slack or a webhook. It's one small program with no database. Each run does one check and exits, so a timer or cron runs it.
 
+An AI model can also explain each message and say what to fix first. That's [optional](#ai-mode), and off by default.
+
 It sends package names and versions to Watchpost, which stores nothing and asks [OSV.dev](https://osv.dev) which ones have known vulnerabilities. App names, file paths and secrets stay on your machine. To keep the package list off `watchpost.now` too, [host your own copy](self-hosting.md).
 
 ## Install
@@ -36,6 +38,8 @@ Create `/etc/watchpost-agent.json`:
 | `destinations` | Where to post. Any mix, see below |
 | `min_severity` | `critical`, `high`, `medium` (default) or `low`. Unscored and known exploited issues are always posted |
 | `ignore` | Advisory or CVE IDs never to post, such as `["CVE-2026-1234"]` |
+| `mode` | `direct` (default) posts what Watchpost finds, with no AI. `ai` also has a model explain it, see [AI mode](#ai-mode) |
+| `weekly_summary` | A day and time, such as `"monday 09:00"`, to post everything still open, or that nothing is. In the server's time zone, at the first run after that. Off by default |
 | `watchpost_url` | Your own Watchpost. Default: `https://watchpost.now` |
 | `state_file` | Where to remember what was posted. Default: systemd's state directory, or `~/.local/state/watchpost-agent/state.json` |
 
@@ -77,12 +81,50 @@ The body has `id`, `type` (`alert`, `summary`, `warning`, `recovered` or `test`)
 
 URLs must use HTTPS, except to the same machine.
 
+## AI mode
+
+A model looks up new issues through Watchpost's [MCP server](https://watchpost.now/docs), then writes one message that says what to fix first and why:
+
+```json
+{
+  "mode": "ai",
+  "ai": { "provider": "openrouter", "key_env": "OPENROUTER_API_KEY" }
+}
+```
+
+| `provider` | Signs in with | Default `model` |
+| --- | --- | --- |
+| `openrouter` | An [OpenRouter](https://openrouter.ai/settings/keys) API key | `anthropic/claude-opus-5.6`. Any OpenRouter model that supports tools works |
+| `claude-api` | A [Claude API](https://platform.claude.com/settings/keys) key | `claude-opus-5-6` |
+| `claude-code` | [Claude Code](https://code.claude.com/docs/en/setup), installed and signed in by you | Claude Code's own |
+| `opencode` | [OpenCode](https://opencode.ai), installed and signed in by you | OpenCode's own. Set it as `provider/model` |
+
+API keys come from `key_env` or `key_file`, never the settings file. For `claude-code` and `opencode`, set `command` to the program's full path if it isn't on the service's `PATH`.
+
+**What the AI can't do**
+
+- **Hide an issue.** Issues are found without it, and every package is in the message, whether the AI mentions it or not.
+- **Stop an alert.** If it fails, the plain message is posted with a note.
+- **Change the facts.** Severities, versions, suggested updates and links come from Watchpost. Links in the AI's own text are removed.
+- **Touch your server.** Its only tools are Watchpost's three read-only lookups. Advisories are written by strangers and could try to trick it, so read its reasons as advice.
+
+**What it's sent:** the names and versions of affected packages, their advisories, and names from `watch_names` that matched. App names, file paths and secrets stay on your machine. On OpenRouter, only companies that don't collect prompts are used. Claude Opus 5.6 keeps prompts for 30 days.
+
+**What it costs:** it runs only when there's something to post, so most hourly runs use no AI. Set a spending limit on the key.
+
+**Claude subscriptions.** `claude-code` starts your own copy of Claude Code, which uses your own sign-in. For a server, [`claude setup-token`](https://code.claude.com/docs/en/authentication) creates a token to put in `CLAUDE_CODE_OAUTH_TOKEN`. Plans are meant for [ordinary, individual use](https://code.claude.com/docs/en/legal-and-compliance), and Anthropic's terms don't say whether a server that's always on counts. An API key is the clear choice there, and [some plans include API credits](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers).
+
+A service with `DynamicUser` or `ProtectHome` can't read a sign-in saved in your home folder. Use a token, or run it as a user that's signed in.
+
 ## Try it
 
 ```sh
 watchpost-agent -config /etc/watchpost-agent.json -dry-run      # prints everything, posts nothing
 watchpost-agent -config /etc/watchpost-agent.json -test-alert   # posts a test message
+watchpost-agent -config /etc/watchpost-agent.json -summary      # posts everything still open now
 ```
+
+`-dry-run` shows the plain messages. To see what the AI writes without posting it, use `-summary -dry-run`.
 
 ## Run it every hour
 
@@ -127,8 +169,10 @@ With cron, use `_file` settings for secrets:
 
 - **First run:** one summary of what's open, or a note that nothing is.
 - **After that:** a message per new advisory, once per app and package. It's posted again only if it becomes known exploited. More than 10 new at once become one summary.
+- **In AI mode:** one message for everything new in that run.
+- **Every week,** if `weekly_summary` is set: everything still open.
 - **Problems:** a warning after 3 runs in a row with errors, and a note when it recovers. The log has the details.
 
-Messages leave out advisory descriptions, because anyone can file an advisory and AI assistants may read your chat.
+Plain messages leave out advisory descriptions, because anyone can file an advisory and AI assistants may read your chat.
 
 If a destination is down, its messages are sent on the next run. The agent can't tell you that the server itself is down; use an uptime monitor for that.

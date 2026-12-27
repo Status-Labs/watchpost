@@ -22,6 +22,7 @@ import (
 
 const (
 	bucketURL        = "https://osv-vulnerabilities.storage.googleapis.com"
+	apiURL           = "https://api.osv.dev/v1/vulns"
 	listTimeout      = time.Minute
 	recordTimeout    = 15 * time.Second
 	maxListBytes     = 1 << 30 // The full list is about 180 MB.
@@ -154,9 +155,18 @@ func FetchRecords(ctx context.Context, client *http.Client, changes []Change, bu
 
 // fetchRecord returns nil without an error for a deleted record.
 func fetchRecord(ctx context.Context, client *http.Client, c Change) (*Record, error) {
+	return fetchURL(ctx, client, bucketURL+"/"+url.PathEscape(c.Ecosystem)+"/"+url.PathEscape(c.ID)+".json", c.ID)
+}
+
+// FetchByID fetches one record of any age. It returns nil without an error when
+// OSV doesn't have it.
+func FetchByID(ctx context.Context, client *http.Client, id string) (*Record, error) {
+	return fetchURL(ctx, client, apiURL+"/"+url.PathEscape(id), id)
+}
+
+func fetchURL(ctx context.Context, client *http.Client, u, id string) (*Record, error) {
 	ctx, cancel := context.WithTimeout(ctx, recordTimeout)
 	defer cancel()
-	u := bucketURL + "/" + url.PathEscape(c.Ecosystem) + "/" + url.PathEscape(c.ID) + ".json"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -182,7 +192,7 @@ func fetchRecord(ctx context.Context, client *http.Client, c Change) (*Record, e
 	if err != nil {
 		return nil, err
 	}
-	if r.ID != c.ID {
+	if r.ID != id {
 		return nil, errors.New("record ID does not match the listing")
 	}
 	return r, nil

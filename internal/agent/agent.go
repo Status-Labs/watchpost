@@ -21,11 +21,12 @@ const (
 )
 
 type Agent struct {
-	cfg    *Config
-	client *http.Client
+	cfg      *Config
+	client   *http.Client
+	aiFailed bool // in this run
 }
 
-func New(cfg *Config) *Agent { return &Agent{cfg, newHTTPClient()} }
+func New(cfg *Config) *Agent { return &Agent{cfg: cfg, client: newHTTPClient()} }
 
 type findings struct {
 	advisories []Advisory
@@ -120,6 +121,7 @@ func idFor(kind string, list []Advisory) string {
 type post struct {
 	message Message
 	record  func()
+	title   string // for messages about issues
 }
 
 // plan works out what one destination hasn't been told yet.
@@ -129,12 +131,13 @@ func plan(d *destState, f findings, complete bool) []post {
 	if !d.Started {
 		// Wait for a real answer, so "no known issues" is never a guess.
 		if complete {
+			title := fmt.Sprintf("Watchpost agent is running. Open issues: %d", len(f.advisories))
 			m := Message{Type: "summary", Text: allClearText, Advisories: notNil(f.advisories)}
-			if n := len(f.advisories); n > 0 {
-				m.Text = summaryText(fmt.Sprintf("Watchpost agent is running. Open issues: %d", n), f.advisories)
+			if len(f.advisories) > 0 {
+				m.Text = summaryText(title, f.advisories)
 			}
 			m.ID = idFor("summary", f.advisories)
-			posts = append(posts, post{m, func() { d.Started = true; d.markSent(f.advisories...) }})
+			posts = append(posts, post{m, func() { d.Started = true; d.markSent(f.advisories...) }, title})
 		}
 	} else {
 		fresh = slices.Clone(f.advisories)
@@ -164,16 +167,99 @@ func plan(d *destState, f findings, complete bool) []post {
 		return seen[k]
 	})
 	if len(fresh) > maxAlerts {
-		m := Message{ID: idFor("summary", fresh), Type: "summary", Advisories: fresh,
-			Text: summaryText(fmt.Sprintf("New issues: %d", len(fresh)), fresh)}
-		return append(posts, post{m, func() { d.markSent(fresh...) }})
+		return append(posts, newIssues(d, fresh))
 	}
 	for _, v := range fresh {
 		m := Message{ID: idFor("alert", []Advisory{v}), Type: "alert", Text: alertText(v), Advisories: []Advisory{v}}
-		posts = append(posts, post{m, func() { d.markSent(v) }})
+		posts = append(posts, post{m, func() { d.markSent(v) }, "New issue"})
 	}
 	return posts
 }
+
+func newIssues(d *destState, fresh []Advisory) post {
+	title := fmt.Sprintf("New issues: %d", len(fresh))
+	m := Message{ID: idFor("summary", fresh), Type: "summary", Text: summaryText(title, fresh), Advisories: fresh}
+	return post{m, func() { d.markSent(fresh...) }, title}
+}
+
+// openIssues is a summary of everything still open. The ID says which one it is.
+func openIssues(id string, f findings, record func()) post {
+	title := fmt.Sprintf("Open issues: %d", len(f.advisories))
+	m := Message{ID: id, Type: "summary", Text: noneOpenText, Advisories: notNil(f.advisories)}
+	if len(f.advisories) > 0 {
+		m.Text = summaryText(title, f.advisories)
+	}
+	return post{m, record, title}
+}
+
+// planWeekly adds the weekly summary when it's due. It's never a guess: a check
+// that failed waits for the next run.
+func planWeekly(d *destState, w *weekly, now time.Time, f findings, complete bool) []post {
+	if w == nil {
+		return nil
+	}
+	if d.Weekly == 0 {
+		d.Weekly = now.Unix() // just turned on, so start with the next one
+	}
+	due := w.last(now).Unix()
+	if due <= d.Weekly || !complete {
+		return nil
+	}
+	return []post{openIssues(messageID("weekly", strconv.FormatInt(due, 10)), f, func() { d.Weekly = now.Unix() })}
+}
+
+// withAI has the model write the messages about issues: one for everything new,
+// and one per summary. If it can't, the plain messages are posted instead.
+func (a *Agent) withAI(ctx context.Context, d *destState, posts []post, written, keep map[string]string) []post {
+	if a.cfg.Mode != "ai" {
+		return posts
+	}
+	plain := slices.Clone(posts)
+	var out, alerts []post
+	for _, p := range posts {
+		if p.message.Type == "alert" {
+			alerts = append(alerts, p)
+		} else {
+			out = append(out, p)
+		}
+	}
+	if len(alerts) > 1 {
+		var fresh []Advisory
+		for _, p := range alerts {
+			fresh = append(fresh, p.message.Advisories...)
+		}
+		alerts = []post{newIssues(d, fresh)}
+	}
+	// New issues come before the weekly summary, as in the plain order.
+	out = append(alerts, out...)
+	for i, p := range out {
+		m := &out[i].message
+		if len(m.Advisories) == 0 {
+			continue
+		}
+		s, ok := written[m.ID]
+		if !ok {
+			err := errAIFailed
+			if !a.aiFailed {
+				s, err = a.cfg.AI.write(ctx, a.cfg.WatchpostURL, p.title, m.Advisories, a.cfg.secretNames())
+			}
+			if err != nil {
+				if !a.aiFailed {
+					slog.Warn("AI summary failed; posting the plain version", "error", err)
+				}
+				a.aiFailed = true // don't try again for every destination
+				first := &plain[slices.IndexFunc(plain, func(p post) bool { return len(p.message.Advisories) > 0 })].message
+				first.Text += "\n" + aiFailedText
+				return plain
+			}
+			written[m.ID] = s
+		}
+		m.Text, keep[m.ID] = s, s
+	}
+	return out
+}
+
+var errAIFailed = errors.New("the AI already failed in this run")
 
 func notNil(list []Advisory) []Advisory {
 	if list == nil {
@@ -195,9 +281,12 @@ func (a *Agent) Run(ctx context.Context) error {
 	}
 	f, complete, err := a.find(ctx)
 	errs := []error{err}
+	a.aiFailed = false
+	keep := map[string]string{}
 	for _, d := range a.cfg.Destinations {
 		ds := st.dest(d.Name)
-		for _, p := range plan(ds, f, complete) {
+		posts := append(plan(ds, f, complete), planWeekly(ds, a.cfg.weekly, time.Now(), f, complete)...)
+		for _, p := range a.withAI(ctx, ds, posts, st.Written, keep) {
 			if err := d.send(ctx, a.client, p.message); err != nil {
 				errs = append(errs, fmt.Errorf("post to %s: %w", d.Name, err))
 				break // it's probably down; the rest stay unsent for the next run
@@ -209,6 +298,7 @@ func (a *Agent) Run(ctx context.Context) error {
 			}
 		}
 	}
+	st.Written = keep
 	err = errors.Join(errs...)
 	if err == nil {
 		st.Failures = 0
@@ -246,8 +336,9 @@ func (a *Agent) reportHealth(ctx context.Context, st *state) error {
 	return errors.Join(errs...)
 }
 
-// DryRun prints every open issue and what a real run would post. It sends the
-// package list to Watchpost, but posts and saves nothing, and needs no secrets.
+// DryRun prints every open issue and what a real run would post, in the plain
+// version: it doesn't use the AI. It sends the package list to Watchpost, but
+// posts and saves nothing, and needs no secrets.
 func (a *Agent) DryRun(ctx context.Context, w io.Writer) error {
 	st, err := loadState(a.cfg.StateFile)
 	if err != nil {
@@ -266,6 +357,31 @@ func (a *Agent) DryRun(ctx context.Context, w io.Writer) error {
 		}
 	}
 	return err
+}
+
+// Summary posts everything still open right now, or only prints it. In "ai" mode
+// the AI writes it. It doesn't change what later runs post.
+func (a *Agent) Summary(ctx context.Context, print io.Writer) error {
+	f, complete, err := a.find(ctx)
+	if !complete {
+		return err
+	}
+	a.aiFailed = false
+	id := messageID("summary", strconv.FormatInt(time.Now().UnixNano(), 10))
+	p := a.withAI(ctx, nil, []post{openIssues(id, f, nil)}, map[string]string{}, map[string]string{})[0]
+	if print != nil {
+		fmt.Fprintln(print, p.message.Text)
+		return err
+	}
+	errs := []error{err}
+	for _, d := range a.cfg.Destinations {
+		if err := d.send(ctx, a.client, p.message); err != nil {
+			errs = append(errs, fmt.Errorf("post to %s: %w", d.Name, err))
+			continue
+		}
+		slog.Info("posted", "destination", d.Name, "type", p.message.Type)
+	}
+	return errors.Join(errs...)
 }
 
 // TestAlert posts a test message everywhere.

@@ -19,7 +19,7 @@ Hosted at [watchpost.now](https://watchpost.now). No sign-up, and no emails or n
 
 ## Alerts for your server
 
-`watchpost-agent` runs on your server every hour, checks what's installed, and posts new issues to Meown, Slack or a webhook. See [`docs/agent.md`](docs/agent.md).
+`watchpost-agent` runs on your server every hour, checks what's installed, and posts new issues to Meown, Slack or a webhook. An AI model can explain what to fix first. See [`docs/agent.md`](docs/agent.md).
 
 ## Run it locally
 

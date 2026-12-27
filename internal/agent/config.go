@@ -29,6 +29,13 @@ type Config struct {
 	WatchNames   []string      `json:"watch_names"`
 	StateFile    string        `json:"state_file"`
 	Destinations []Destination `json:"destinations"`
+	// "direct" posts what Watchpost finds. "ai" also has a model explain it.
+	Mode string `json:"mode"`
+	AI   *AI    `json:"ai"`
+	// A day and time, such as "monday 09:00", to post everything still open.
+	WeeklySummary string `json:"weekly_summary"`
+
+	weekly *weekly
 }
 
 // App is a name shown in messages and the files that say what it's made of.
@@ -74,7 +81,7 @@ func LoadConfig(path string) (*Config, error) {
 }
 
 func parseConfig(raw []byte) (*Config, error) {
-	c := &Config{WatchpostURL: "https://watchpost.now", MinSeverity: "medium"}
+	c := &Config{WatchpostURL: "https://watchpost.now", MinSeverity: "medium", Mode: "direct"}
 	d := json.NewDecoder(bytes.NewReader(raw))
 	// A misspelled setting should fail, not be quietly ignored.
 	d.DisallowUnknownFields()
@@ -125,6 +132,23 @@ func parseConfig(raw []byte) (*Config, error) {
 			return nil, fmt.Errorf("two destinations are named %q: give each a name", d.Name)
 		}
 		names[d.Name] = true
+	}
+	switch {
+	case c.Mode != "direct" && c.Mode != "ai":
+		return nil, errors.New(`mode must be "direct" or "ai"`)
+	case c.Mode == "ai" && c.AI == nil:
+		return nil, errors.New("ai mode needs the ai settings")
+	case c.AI != nil:
+		if err := c.AI.validate(); err != nil {
+			return nil, fmt.Errorf("ai: %w", err)
+		}
+	}
+	if c.WeeklySummary != "" {
+		w, err := parseWeekly(c.WeeklySummary)
+		if err != nil {
+			return nil, fmt.Errorf("weekly_summary: %w", err)
+		}
+		c.weekly = w
 	}
 	if c.StateFile == "" {
 		c.StateFile = defaultStateFile()
@@ -213,4 +237,13 @@ func defaultStateFile() string {
 		dir = filepath.Join(home, ".local", "state")
 	}
 	return filepath.Join(dir, "watchpost-agent", "state.json")
+}
+
+// secretNames are the environment variables that hold this agent's secrets.
+func (c *Config) secretNames() []string {
+	var names []string
+	for _, d := range c.Destinations {
+		names = append(names, d.TokenEnv, d.URLEnv, d.SecretEnv)
+	}
+	return names
 }
