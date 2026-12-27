@@ -244,7 +244,8 @@ templ docsPage(cfg *config.Config) {
 					<p class="leading-relaxed">
 						<code class={ inlineCode }>watchpost-agent</code> is a small program that checks what's installed on a server
 						every hour and posts new issues to Meown, Slack or a webhook. It remembers what it already posted on your
-						server, so nothing is stored here.
+						server, so nothing is stored here. If you like, an AI model of your choice can look each issue up and say
+						what to fix first.
 						<a href={ templ.SafeURL(cfg.SourceURL + "/blob/main/docs/agent.md") } class="link">Set up the agent</a>.
 					</p>
 				}

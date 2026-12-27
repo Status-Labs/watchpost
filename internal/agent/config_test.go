@@ -21,6 +21,15 @@ func TestParseConfig(t *testing.T) {
 		{"two unnamed", `{` + apps + `,"destinations":[` + slack + `,` + slack + `]}`, "give each a name"},
 		{"no channel", `{` + apps + `,"destinations":[{"type":"meown","server":"https://m.example","token_env":"T"}]}`, "channel_id"},
 		{"bad severity", `{"min_severity":"urgent",` + apps + `,"destinations":[` + slack + `]}`, "min_severity"},
+		{"ai", `{"mode":"ai","ai":{"provider":"openrouter","key_env":"K"},"weekly_summary":"monday 09:00",` + apps + `,"destinations":[` + slack + `]}`, ""},
+		{"ai turned off", `{"mode":"direct","ai":{"provider":"claude-code"},` + apps + `,"destinations":[` + slack + `]}`, ""},
+		{"ai without settings", `{"mode":"ai",` + apps + `,"destinations":[` + slack + `]}`, "ai settings"},
+		{"ai without key", `{"mode":"ai","ai":{"provider":"openrouter"},` + apps + `,"destinations":[` + slack + `]}`, "key_env"},
+		{"key for claude code", `{"mode":"ai","ai":{"provider":"claude-code","key_env":"K"},` + apps + `,"destinations":[` + slack + `]}`, "own sign-in"},
+		{"key in config", `{"mode":"ai","ai":{"provider":"openrouter","key":"sk-x"},` + apps + `,"destinations":[` + slack + `]}`, "unknown field"},
+		{"bad provider", `{"mode":"ai","ai":{"provider":"x"},` + apps + `,"destinations":[` + slack + `]}`, "provider must be"},
+		{"bad mode", `{"mode":"mcp",` + apps + `,"destinations":[` + slack + `]}`, "mode must be"},
+		{"bad weekly", `{"weekly_summary":"monday",` + apps + `,"destinations":[` + slack + `]}`, "weekly_summary"},
 		{"bad type", `{` + apps + `,"destinations":[{"type":"email"}]}`, "type must be"},
 	}
 	for _, tt := range tests {

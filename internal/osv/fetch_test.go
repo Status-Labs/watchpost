@@ -179,6 +179,20 @@ func TestFetchRecords(t *testing.T) {
 	}
 }
 
+func TestFetchByID(t *testing.T) {
+	const ghsa = "GHSA-558c-9hv2-4prj"
+	client := serve(map[string]string{"/v1/vulns/" + ghsa: string(fixture(t, ghsa)), "/v1/vulns/DOWN": "503"})
+	if r, err := FetchByID(t.Context(), client, ghsa); err != nil || r == nil || r.ID != ghsa {
+		t.Errorf("got %+v, %v", r, err)
+	}
+	if r, err := FetchByID(t.Context(), client, "GONE"); r != nil || err != nil {
+		t.Errorf("missing: got %+v, %v", r, err)
+	}
+	if _, err := FetchByID(t.Context(), client, "DOWN"); err == nil {
+		t.Error("an outage looks like a missing record")
+	}
+}
+
 func TestFetchRecordsStops(t *testing.T) {
 	changes := []Change{{"", "npm", "A"}, {"", "npm", "B"}}
 	cancelled, cancel := context.WithCancel(t.Context())

@@ -100,6 +100,8 @@ What shipped:
 `watchpost-agent` is a small separate program for servers. It reads Go programs and lockfiles, sends names and versions to `/api/check`, and posts new issues to Meown, Slack or a webhook. What was already posted is remembered on the user's machine, so Watchpost still stores nothing. Setup: `docs/agent.md`.
 
 - Alerts hold structured fields only, never advisory text, for the same reason as MCP tools.
+- **AI mode (optional):** a model looks new issues up through `/api/mcp` and explains what to fix first. It runs through OpenRouter, the Claude API, or the user's own Claude Code or OpenCode. Issues are always found without it, facts in the message come from Watchpost, every package is listed, and the plain message is posted if it fails. It gets no tools but the three lookups. The agent never handles a Claude sign-in: Anthropic doesn't allow that for third-party apps.
+- `get_vuln` fetches advisories older than our copy from OSV, without storing them, so the AI can read about everything `/api/check` finds.
 - System packages have no version data here, so they're matched by name against CISA's list and posted as "check whether this affects you". OS package matching (see "Later") would replace that.
 
 ## MCP tools

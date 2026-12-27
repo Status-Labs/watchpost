@@ -19,6 +19,7 @@ import (
 	"github.com/Status-Labs/watchpost/internal/catalog"
 	"github.com/Status-Labs/watchpost/internal/config"
 	"github.com/Status-Labs/watchpost/internal/db"
+	"github.com/Status-Labs/watchpost/internal/osv"
 	"github.com/Status-Labs/watchpost/internal/stacks"
 	"github.com/Status-Labs/watchpost/internal/text"
 	"github.com/Status-Labs/watchpost/internal/vulns"
@@ -383,6 +384,19 @@ func (t *tools) getVuln(ctx context.Context, in vulnInput) (any, error) {
 	if len(entries) > 0 {
 		return t.kevResult(entries[0]), nil
 	}
+	// check_packages covers OSV's full history, so its older results need this.
+	record, err := t.checker.Fetch(ctx, in.ID)
+	if err != nil {
+		slog.Warn("advisory fetch failed", "kind", db.ErrorKind(err))
+		return nil, toolError("The vulnerability lookup is unavailable. Try again in a few minutes.")
+	}
+	if record != nil {
+		entries, err := t.q.ListKevByCVEs(ctx, append([]string{record.ID}, record.Aliases...))
+		if err != nil {
+			return nil, err
+		}
+		return t.olderResult(record, entries), nil
+	}
 	return nil, toolError("No advisory with ID " + in.ID + ". Try the advisory ID from check_packages.")
 }
 
@@ -404,6 +418,16 @@ func (t *tools) vulnResult(v *vulns.Detail) vulnResult {
 		}
 	}
 	return r
+}
+
+// olderResult is an advisory we have no page for, so it links to osv.dev.
+func (t *tools) olderResult(r *osv.Record, entries []db.Kev) vulnResult {
+	out := t.vulnResult(&vulns.Detail{Exploits: entries, GetVulnRow: db.GetVulnRow{
+		ID: r.ID, Aliases: r.Aliases, Summary: r.Summary, Details: r.Details, Severity: r.Severity, CvssScore: r.CVSSScore,
+		Published: r.Published, Modified: r.Modified, Withdrawn: r.Withdrawn, Record: r.Raw,
+	}})
+	out.URL = out.OSVURL
+	return out
 }
 
 type kevResult struct {

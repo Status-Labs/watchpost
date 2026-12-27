@@ -96,6 +96,12 @@ func (c *Checker) Check(ctx context.Context, items []Item) ([]Result, error) {
 	return results, nil
 }
 
+// Fetch gets an advisory that's older than our copy, by ID. Nothing is stored.
+// It returns nil without an error when OSV doesn't have it.
+func (c *Checker) Fetch(ctx context.Context, id string) (*osv.Record, error) {
+	return osv.FetchByID(ctx, c.client, id)
+}
+
 func compareResults(a, b Result) int {
 	if a.KnownExploited != b.KnownExploited {
 		if a.KnownExploited {
